@@ -155,9 +155,10 @@ TEXT_CONTEXT_MAX_TURNS=999
 TEXT_CONTEXT_MAX_CHARS=20000
 TEXT_CONTEXT_AUTO_SUMMARY=false
 TEXT_CONTEXT_DEBUG=false
-TEXT_CONTEXT_NEW_TOPIC_SHORTCUT=CommandOrControl+Shift+N
+ TEXT_CONTEXT_NEW_TOPIC_SHORTCUT=CommandOrControl+Shift+N
+ STEALTH_SHORTCUT=CommandOrControl+Shift+D
 
-AUTO_ANSWER=true
+ AUTO_ANSWER=true
 AUTO_ANSWER_ON_PARTIAL=true
 AUTO_ANSWER_DEBOUNCE_MS=400
 AUTO_ANSWER_CONTEXT_SECONDS=8
@@ -221,8 +222,9 @@ On macOS, the feature calls `[window setSharingType:NSWindowSharingNone]` on the
 
 ### Usage
 
-- **Keyboard shortcut:** Press `Cmd+Shift+D` (global — works even when EchoDeck is not focused).
+- **Keyboard shortcut:** Press `Cmd+Shift+D` by default (configurable via `STEALTH_SHORTCUT` in `.env`) — global, works even when EchoDeck is not focused.
 - **Toolbar button:** Click the **Stealth** button in the toolbar (toggles between **Stealth ON** and **Stealth OFF**).
+- **Settings:** Configure the shortcut under **Settings → Hotkeys → Stealth mode**. Restart to apply.
 - **Indicator:** The toolbar button shows an `EyeOff` icon and purple highlight when stealth is active.
 
 When stealth is enabled, any screen share or recording that includes EchoDeck's area will show a blank or black rectangle where the window sits. The local display remains unaffected.
