@@ -59,7 +59,7 @@ function installVisualShortcut() {
   )
   stealthShortcut = registerTextNewTopicShortcut(
     globalShortcut,
-    'CommandOrControl+Shift+D',
+    config.stealthShortcut,
     () => toggleStealth()
   )
 }

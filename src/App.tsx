@@ -56,6 +56,7 @@ export function App() {
       transcriptDefaultExpanded: false, visualPreviewDefaultExpanded: false, showVisualDebugPanel: false, rememberLayout: true,
       questionCardDetailsDefault: false, showTextContextInline: false
     },
+    stealthShortcut: 'CommandOrControl+Shift+D',
     missing: []
   })
   const [view, setView] = useState<'live' | 'settings'>('live')
@@ -598,6 +599,7 @@ export function App() {
         onResetLayout={() => { setLayoutResetNonce((value) => value + 1); setNotice('Live workspace layout reset.') }}
         stealthActive={stealthActive}
         onToggleStealth={toggleStealth}
+        stealthShortcut={config.stealthShortcut}
       />
 
       <div className="status-stack">

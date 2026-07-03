@@ -31,6 +31,7 @@ interface ToolbarProps {
   onResetLayout?: () => void
   stealthActive?: boolean
   onToggleStealth?: () => void
+  stealthShortcut?: string
 }
 
 const labels: Record<AppStatus, string> = {
@@ -78,10 +79,10 @@ export function Toolbar(props: ToolbarProps) {
           <button
             className={`button ${props.stealthActive ? 'button-stealth' : ''}`}
             onClick={props.onToggleStealth}
-            title={props.stealthActive ? 'Stealth ON - window is hidden from screen capture. Press Cmd+Shift+D to toggle.' : 'Stealth OFF - window is visible to screen capture. Press Cmd+Shift+D to toggle.'}
+            title={props.stealthActive ? 'Stealth ON - window is hidden from screen capture.' : 'Stealth OFF - window is visible to screen capture.'}
           >
             {props.stealthActive ? <EyeOff size={15} /> : <Eye size={15} />}
-            Stealth {props.stealthActive ? 'ON' : 'OFF'} <kbd>⌘⇧D</kbd>
+            Stealth {props.stealthActive ? 'ON' : 'OFF'} <kbd>{formatVisualShortcut(props.stealthShortcut ?? 'CommandOrControl+Shift+D')}</kbd>
           </button>
         ) : null}
         {props.onOpenSettings ? <button className="button toolbar-settings" onClick={props.onOpenSettings}><Settings2 size={15} /> Settings</button> : null}

@@ -72,6 +72,7 @@ export function createDemoApi(): EchoDeckApi {
     textContext: textContextConfig,
     vision: demoVisualConfig,
     ui: buildUiPreferences({}),
+    stealthShortcut: 'CommandOrControl+Shift+D',
     missing: []
   }
 

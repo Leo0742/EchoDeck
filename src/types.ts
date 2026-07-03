@@ -44,6 +44,7 @@ export interface SafeConfig {
   textContext: TextContextSafeConfig
   vision: VisualSafeConfig
   ui: UiPreferences
+  stealthShortcut: string
   missing: string[]
 }
 
