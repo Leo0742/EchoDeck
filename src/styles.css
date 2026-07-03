@@ -103,6 +103,8 @@ button { color: inherit; }
 .button-accent { border-color: #4ca681; color: var(--mint-bright); }
 .button-live { border-color: var(--mint); background: #102b24; color: var(--mint-bright); }
 .button-benchmark { border-color: var(--amber); background: #2a2112; color: #f0ca7b; }
+.button-stealth { border-color: #8b5cf6; background: #1a1040; color: #c4b5fd; }
+.button-stealth:hover:not(:disabled) { border-color: #a78bfa; background: #231852; color: #ddd6fe; }
 .button-visual { border-color: #487fa3; background: #102436; color: #a9d9f3; }
 .button-visual:hover:not(:disabled) { border-color: #63a8d3; background: #153047; color: #d5effc; }
 .button-topic { border-color: #4a6174; color: #c4d3d8; }

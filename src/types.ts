@@ -310,6 +310,9 @@ export interface EchoDeckApi {
   followUpVisual: (request: VisualFollowUpRequest) => Promise<{ ok: boolean; error?: string }>
   cancelVisualAnswer: () => Promise<void>
   openScreenRecordingSettings: () => Promise<{ ok: boolean; error?: string }>
+  getStealth: () => Promise<boolean>
+  toggleStealth: () => Promise<boolean>
+  onStealthToggle: (callback: (active: boolean) => void) => () => void
   onVisualAskScreenShortcut: (callback: () => void) => () => void
   onVisualVoiceFollowUpShortcut: (callback: () => void) => () => void
   onSttEvent: (callback: (event: SttEvent) => void) => () => void

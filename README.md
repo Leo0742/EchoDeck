@@ -8,7 +8,7 @@ The transcript is secondary. The main workflow is:
 live interviewer speech → partial/final STT → local QuestionDetector → Auto Answer → streaming answer columns
 ```
 
-EchoDeck is a normal, visible productivity/study window. It deliberately has no stealth, screen-share hiding, hidden overlay, or detection-evasion behavior.
+EchoDeck is a normal, visible productivity/study window. It includes a **Stealth mode** (`Cmd+Shift+D` or the toolbar button) that prevents the window from being captured by screen-sharing applications (Zoom, Teams, Google Meet, QuickTime Player) while remaining fully visible on the local screen.
 
 ## What is implemented
 
@@ -212,6 +212,29 @@ Every follow-up explicitly resends the previous screenshot to Polza `openai/gpt-
 Set `VISUAL_FOLLOWUP_ENABLED=false` to remove the follow-up UI and reject follow-up IPC requests. While a visual request is streaming, the input is disabled.
 
 Voice follow-up is controlled independently with `VISION_VOICE_FOLLOWUP_ENABLED`. `VISION_VOICE_FOLLOWUP_WINDOW_SECONDS` defaults to 15 seconds, and `VISION_VOICE_FOLLOWUP_SHORTCUT` configures its global accelerator. The button and shortcut require an existing visual session, recent speech, and no active visual stream. Each typed or voice follow-up resends the same screenshot to Polza; EchoDeck never writes it to disk.
+
+## Stealth mode
+
+**Stealth mode** prevents EchoDeck's window from being captured by screen-sharing and recording apps (Zoom, Teams, Google Meet, QuickTime Player, OBS, etc.) while keeping it fully visible on the local screen.
+
+On macOS, the feature calls `[window setSharingType:NSWindowSharingNone]` on the underlying `NSWindow`, which tells the system to exclude the window from screen-capture APIs. No additional system permissions (like Screen Recording) are required — only window-level attributes are modified.
+
+### Usage
+
+- **Keyboard shortcut:** Press `Cmd+Shift+D` (global — works even when EchoDeck is not focused).
+- **Toolbar button:** Click the **Stealth** button in the toolbar (toggles between **Stealth ON** and **Stealth OFF**).
+- **Indicator:** The toolbar button shows an `EyeOff` icon and purple highlight when stealth is active.
+
+When stealth is enabled, any screen share or recording that includes EchoDeck's area will show a blank or black rectangle where the window sits. The local display remains unaffected.
+
+### How it works
+
+1. The main process registers a global shortcut (`CommandOrControl+Shift+D`).
+2. When triggered, it calls `mainWindow.setContentProtection(true)`, which sets `NSWindowSharingNone` on macOS.
+3. The renderer is notified via IPC and updates the UI indicator.
+4. Toggling off restores `NSWindowSharingDefault` via `setContentProtection(false)`.
+
+The implementation uses Electron's built-in `BrowserWindow.setContentProtection()` API — no native addon or helper binary is needed.
 
 ## Text Topic Context
 

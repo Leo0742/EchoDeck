@@ -20,6 +20,13 @@ const api: EchoDeckApi = {
   followUpVisual: (request: VisualFollowUpRequest) => ipcRenderer.invoke('visual-answer:follow-up', request),
   cancelVisualAnswer: () => ipcRenderer.invoke('visual-answer:cancel'),
   openScreenRecordingSettings: () => ipcRenderer.invoke('screen-recording:open-settings'),
+  getStealth: () => ipcRenderer.invoke('stealth:get') as Promise<boolean>,
+  toggleStealth: () => ipcRenderer.invoke('stealth:toggle') as Promise<boolean>,
+  onStealthToggle: (callback) => {
+    const listener = (_event: Electron.IpcRendererEvent, active: boolean) => callback(active)
+    ipcRenderer.on('stealth:toggle', listener)
+    return () => ipcRenderer.removeListener('stealth:toggle', listener)
+  },
   onVisualAskScreenShortcut: (callback) => {
     const listener = () => callback()
     ipcRenderer.on(VISUAL_SHORTCUT_CHANNEL, listener)
