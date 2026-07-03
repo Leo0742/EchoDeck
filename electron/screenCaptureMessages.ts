@@ -1,0 +1,1 @@
+export const SCREEN_PERMISSION_ERROR = 'Screen Recording permission is required. In System Settings → Privacy & Security → Screen Recording, enable EchoDeck. In dev mode, enable it for Electron and/or Terminal. Then fully quit and restart npm run dev.'

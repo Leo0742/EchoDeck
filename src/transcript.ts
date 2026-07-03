@@ -20,11 +20,32 @@ export function fullTranscript(segments: TranscriptSegment[], partial: PartialTr
 }
 
 export function upsertSegment(segments: TranscriptSegment[], incoming: TranscriptSegment) {
-  const index = segments.findIndex((segment) => segment.id === incoming.id)
+  const index = segments.findIndex((segment) => (
+    segment.id === incoming.id
+    || (
+      Math.abs(segment.timestampStart - incoming.timestampStart) < 250
+      && Math.abs((segment.timestampEnd ?? segment.timestampStart) - (incoming.timestampEnd ?? incoming.timestampStart)) < 250
+    )
+  ))
   if (index === -1) return [...segments, incoming]
   const next = [...segments]
   next[index] = incoming
   return next
+}
+
+export function promotePartial(
+  segments: TranscriptSegment[],
+  partial: PartialTranscript | null,
+  timestampEnd = Date.now()
+) {
+  const text = partial?.text.trim()
+  if (!partial || !text) return segments
+  return upsertSegment(segments, {
+    id: `stopped-${partial.timestamp}`,
+    timestampStart: partial.timestamp,
+    timestampEnd,
+    text
+  })
 }
 
 export function formatClock(timestamp: number) {

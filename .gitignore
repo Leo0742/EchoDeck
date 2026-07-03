@@ -5,6 +5,7 @@ dist/
 out/
 release/
 .env
+.env.backup
 .DS_Store
 *.log
 coverage/

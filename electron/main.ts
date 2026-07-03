@@ -1,13 +1,53 @@
 import path from 'node:path'
-import { app, BrowserWindow, ipcMain, session, systemPreferences } from 'electron'
-import { config, safeConfig } from './config'
+import { app, BrowserWindow, clipboard, globalShortcut, ipcMain, session, shell, systemPreferences } from 'electron'
+import { config, envPath, safeConfig } from './config'
 import { SpeechKitStream } from './speechkit'
 import { AnswerCoordinator } from './answers'
-import type { AskRequest } from '../src/types'
+import { VisualAnswerCoordinator } from './visualAnswer'
+import type { AskRequest, VisualAnswerRequest, VisualFollowUpRequest } from '../src/types'
+import { openScreenRecordingSettings } from './screenSettings'
+import {
+  registerVisualShortcut,
+  registerVisualVoiceFollowUpShortcut,
+  sendVisualAskScreenShortcut,
+  sendVisualVoiceFollowUpShortcut,
+  type VisualShortcutRegistration
+} from './visualShortcut'
+import { registerTextNewTopicShortcut } from './textContextShortcut'
+import { SettingsService } from './settingsService'
+import { VISUAL_ASK_CHANNEL, VISUAL_EVENT_CHANNEL } from '../src/visualIpc'
 
 let mainWindow: BrowserWindow | null = null
 let speechKit: SpeechKitStream | null = null
 let answers: AnswerCoordinator | null = null
+let visualAnswer: VisualAnswerCoordinator | null = null
+let visualShortcut: VisualShortcutRegistration | null = null
+let visualVoiceFollowUpShortcut: VisualShortcutRegistration | null = null
+let textNewTopicShortcut: VisualShortcutRegistration | null = null
+
+function installVisualShortcut() {
+  visualShortcut?.dispose()
+  visualVoiceFollowUpShortcut?.dispose()
+  textNewTopicShortcut?.dispose()
+  visualShortcut = registerVisualShortcut(
+    globalShortcut,
+    config.vision.shortcut,
+    config.vision.shortcutFallback,
+    () => sendVisualAskScreenShortcut(mainWindow?.webContents)
+  )
+  visualVoiceFollowUpShortcut = config.vision.voiceFollowUpEnabled
+    ? registerVisualVoiceFollowUpShortcut(
+        globalShortcut,
+        config.vision.voiceFollowUpShortcut,
+        () => sendVisualVoiceFollowUpShortcut(mainWindow?.webContents)
+      )
+    : null
+  textNewTopicShortcut = registerTextNewTopicShortcut(
+    globalShortcut,
+    config.textContext.newTopicShortcut,
+    () => answers?.newTopic()
+  )
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -29,6 +69,8 @@ function createWindow() {
 
   speechKit = new SpeechKitStream(mainWindow)
   answers = new AnswerCoordinator(mainWindow)
+  visualAnswer = new VisualAnswerCoordinator(mainWindow)
+  installVisualShortcut()
 
   mainWindow.once('ready-to-show', () => mainWindow?.show())
 
@@ -41,18 +83,36 @@ function createWindow() {
   mainWindow.on('closed', () => {
     speechKit?.stop()
     answers?.stop()
+    visualAnswer?.cancel()
+    visualShortcut?.dispose()
+    visualVoiceFollowUpShortcut?.dispose()
+    textNewTopicShortcut?.dispose()
     speechKit = null
     answers = null
+    visualAnswer = null
+    visualShortcut = null
+    visualVoiceFollowUpShortcut = null
+    textNewTopicShortcut = null
     mainWindow = null
   })
 }
 
 app.whenReady().then(() => {
+  const settings = new SettingsService(envPath)
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     callback(permission === 'media')
   })
 
-  ipcMain.handle('app:get-config', () => safeConfig())
+  ipcMain.handle('app:get-config', () => safeConfig(visualShortcut?.diagnostic, visualVoiceFollowUpShortcut?.diagnostic, textNewTopicShortcut?.diagnostic))
+  ipcMain.handle('settings:get', () => settings.snapshot())
+  ipcMain.handle('settings:save', (_event, values) => settings.save(values))
+  ipcMain.handle('settings:reveal-secret', (_event, key: string) => settings.revealSecret(key))
+  ipcMain.handle('settings:copy-secret', (_event, key: string) => {
+    const result = settings.revealSecret(key)
+    if (!result.ok) return result
+    clipboard.writeText(result.value ?? '')
+    return { ok: true }
+  })
   ipcMain.handle('permissions:microphone', async () => {
     if (process.platform !== 'darwin') return true
     const status = systemPreferences.getMediaAccessStatus('microphone')
@@ -74,9 +134,41 @@ app.whenReady().then(() => {
     speechKit?.write(Buffer.from(audio))
   })
   ipcMain.handle('stt:stop', () => speechKit?.stop())
+  ipcMain.handle('clipboard:write', (_event, text: string) => {
+    clipboard.writeText(text)
+  })
   ipcMain.handle('answers:ask', async (_event, request: AskRequest) => {
     try {
       void answers?.ask(request)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    }
+  })
+  ipcMain.handle('text-context:get', () => answers?.getTextContext() ?? { enabled: config.textContext.enabled, compactContext: '', turnCount: 0, charCount: 0 })
+  ipcMain.handle('text-context:new-topic', () => {
+    if (!answers) return { ok: false, error: 'Text context is unavailable' }
+    answers.newTopic()
+    return { ok: true }
+  })
+  ipcMain.handle(VISUAL_ASK_CHANNEL, (_event, request: VisualAnswerRequest) => {
+    console.info('[EchoDeck][Visual] ask-screen IPC received', { source: request.source })
+    if (!visualAnswer) return { ok: false, error: 'Visual Answer is unavailable' }
+    void visualAnswer.ask(request).catch((error) => {
+      const message = error instanceof Error ? error.message : String(error)
+      console.error('[EchoDeck][Visual] unhandled Ask Screen failure', message.slice(0, 300))
+      mainWindow?.webContents.send(VISUAL_EVENT_CHANNEL, { type: 'error', kind: 'capture', message })
+    })
+    return { ok: true }
+  })
+  ipcMain.handle('visual-answer:follow-up', (_event, request: VisualFollowUpRequest) => {
+    if (!visualAnswer) return { ok: false, error: 'Visual Answer is unavailable' }
+    return visualAnswer.followUp(request)
+  })
+  ipcMain.handle('visual-answer:cancel', () => visualAnswer?.cancel())
+  ipcMain.handle('screen-recording:open-settings', async () => {
+    try {
+      await openScreenRecordingSettings((url) => shell.openExternal(url))
       return { ok: true }
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : String(error) }
@@ -96,6 +188,13 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   speechKit?.stop()
   answers?.stop()
+  visualAnswer?.cancel()
+  visualShortcut?.dispose()
+  visualVoiceFollowUpShortcut?.dispose()
+  textNewTopicShortcut?.dispose()
+  visualShortcut = null
+  visualVoiceFollowUpShortcut = null
+  textNewTopicShortcut = null
 })
 
 process.on('uncaughtException', (error) => {

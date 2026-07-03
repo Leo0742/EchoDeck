@@ -1,18 +1,18 @@
 import { ArrowUp } from 'lucide-react'
-import { useState } from 'react'
 
 interface QuestionBarProps {
+  value: string
+  onChange: (value: string) => void
   onAsk: (question: string) => void
   disabled?: boolean
 }
 
-export function QuestionBar({ onAsk, disabled }: QuestionBarProps) {
-  const [question, setQuestion] = useState('')
+export function QuestionBar({ value: question, onChange, onAsk, disabled }: QuestionBarProps) {
   const submit = () => {
     const value = question.trim()
     if (!value) return
     onAsk(value)
-    setQuestion('')
+    onChange('')
   }
 
   return (
@@ -22,7 +22,7 @@ export function QuestionBar({ onAsk, disabled }: QuestionBarProps) {
         <input
           id="manual-question"
           value={question}
-          onChange={(event) => setQuestion(event.target.value)}
+          onChange={(event) => onChange(event.target.value)}
           placeholder="Type a direct question for all three models…"
         />
         <span className="enter-hint">↵ Enter</span>

@@ -110,9 +110,10 @@ export class SpeechKitStream {
       this.scheduleReconnect('SpeechKit closed the stream')
     })
 
-    const languageRestriction = config.yandexSttLanguage.toLowerCase() === 'auto'
-      ? undefined
-      : { restrictionType: 'WHITELIST', languageCode: [config.yandexSttLanguage] }
+    const languageRestriction = {
+      restrictionType: 'WHITELIST',
+      languageCode: [config.yandexSttLanguage]
+    }
 
     rawCall.write({
       sessionOptions: {
@@ -130,7 +131,7 @@ export class SpeechKitStream {
             profanityFilter: false,
             literatureText: false
           },
-          ...(languageRestriction ? { languageRestriction } : {}),
+          languageRestriction,
           audioProcessingType: 'REAL_TIME'
         },
         eouClassifier: {
@@ -169,14 +170,16 @@ export class SpeechKitStream {
       const alternative = response.final.alternatives?.[0]
       const text = alternative?.text?.trim()
       if (!text) return
-      const finalIndex = numberValue(response.audioCursors?.finalIndex)
+      const rawFinalIndex = response.audioCursors?.finalIndex
+      const finalIndex = numberValue(rawFinalIndex)
+      const hasFinalIndex = rawFinalIndex !== undefined
       const segment: TranscriptSegment = {
-        id: finalIndex ? `final-${this.generation}-${finalIndex}` : randomUUID(),
+        id: hasFinalIndex ? `final-${this.generation}-${finalIndex}` : randomUUID(),
         timestampStart: this.sessionStartedAt + numberValue(alternative!.startTimeMs),
         timestampEnd: this.sessionStartedAt + numberValue(alternative!.endTimeMs),
         text
       }
-      if (finalIndex) this.normalizedByIndex.set(finalIndex, segment)
+      if (hasFinalIndex) this.normalizedByIndex.set(finalIndex, segment)
       this.emit({ type: 'final', segment })
       this.emit({ type: 'partial', partial: null })
       return
