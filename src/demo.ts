@@ -72,6 +72,7 @@ export function createDemoApi(): EchoDeckApi {
     textContext: textContextConfig,
     vision: demoVisualConfig,
     ui: buildUiPreferences({}),
+    stealthShortcut: 'CommandOrControl+Shift+D',
     missing: []
   }
 
@@ -203,6 +204,9 @@ export function createDemoApi(): EchoDeckApi {
       visualListeners.forEach((listener) => listener({ type: 'status', status: 'idle' }))
     },
     openScreenRecordingSettings: async () => ({ ok: true }),
+    getStealth: async () => false,
+    toggleStealth: async () => false,
+    onStealthToggle: () => () => undefined,
     onVisualAskScreenShortcut: () => () => undefined,
     onVisualVoiceFollowUpShortcut: () => () => undefined,
     onSttEvent: (listener) => {

@@ -1,4 +1,4 @@
-import { Bot, CircleStop, Copy, FilePlus2, Gauge, Menu, Mic, ScanSearch, Settings2, Sparkles, Trash2 } from 'lucide-react'
+import { Bot, CircleStop, Copy, Eye, EyeOff, FilePlus2, Gauge, Menu, Mic, ScanSearch, Settings2, Sparkles, Trash2 } from 'lucide-react'
 import type { AppStatus, TextContextSafeConfig, VisualSafeConfig } from '../types'
 import { formatVisualShortcut } from '../visualShortcut'
 
@@ -29,6 +29,9 @@ interface ToolbarProps {
   showBenchmarkButton?: boolean
   onToggleContextDetails?: () => void
   onResetLayout?: () => void
+  stealthActive?: boolean
+  onToggleStealth?: () => void
+  stealthShortcut?: string
 }
 
 const labels: Record<AppStatus, string> = {
@@ -72,6 +75,16 @@ export function Toolbar(props: ToolbarProps) {
         >
           <Gauge size={15} /> Benchmark {props.benchmarkMode ? 'ON' : 'OFF'}
         </button> : null}
+        {props.onToggleStealth ? (
+          <button
+            className={`button ${props.stealthActive ? 'button-stealth' : ''}`}
+            onClick={props.onToggleStealth}
+            title={props.stealthActive ? 'Stealth ON - window is hidden from screen capture.' : 'Stealth OFF - window is visible to screen capture.'}
+          >
+            {props.stealthActive ? <EyeOff size={15} /> : <Eye size={15} />}
+            Stealth {props.stealthActive ? 'ON' : 'OFF'} <kbd>{formatVisualShortcut(props.stealthShortcut ?? 'CommandOrControl+Shift+D')}</kbd>
+          </button>
+        ) : null}
         {props.onOpenSettings ? <button className="button toolbar-settings" onClick={props.onOpenSettings}><Settings2 size={15} /> Settings</button> : null}
         <details className="more-menu">
           <summary className="button"><Menu size={15} /> More</summary>

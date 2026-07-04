@@ -24,11 +24,21 @@ let visualAnswer: VisualAnswerCoordinator | null = null
 let visualShortcut: VisualShortcutRegistration | null = null
 let visualVoiceFollowUpShortcut: VisualShortcutRegistration | null = null
 let textNewTopicShortcut: VisualShortcutRegistration | null = null
+let stealthShortcut: VisualShortcutRegistration | null = null
+let stealthActive = false
+
+function toggleStealth() {
+  if (!mainWindow) return
+  stealthActive = !stealthActive
+  mainWindow.setContentProtection(stealthActive)
+  mainWindow.webContents.send('stealth:toggle', stealthActive)
+}
 
 function installVisualShortcut() {
   visualShortcut?.dispose()
   visualVoiceFollowUpShortcut?.dispose()
   textNewTopicShortcut?.dispose()
+  stealthShortcut?.dispose()
   visualShortcut = registerVisualShortcut(
     globalShortcut,
     config.vision.shortcut,
@@ -46,6 +56,11 @@ function installVisualShortcut() {
     globalShortcut,
     config.textContext.newTopicShortcut,
     () => answers?.newTopic()
+  )
+  stealthShortcut = registerTextNewTopicShortcut(
+    globalShortcut,
+    config.stealthShortcut,
+    () => toggleStealth()
   )
 }
 
@@ -87,12 +102,14 @@ function createWindow() {
     visualShortcut?.dispose()
     visualVoiceFollowUpShortcut?.dispose()
     textNewTopicShortcut?.dispose()
+    stealthShortcut?.dispose()
     speechKit = null
     answers = null
     visualAnswer = null
     visualShortcut = null
     visualVoiceFollowUpShortcut = null
     textNewTopicShortcut = null
+    stealthShortcut = null
     mainWindow = null
   })
 }
@@ -175,6 +192,12 @@ app.whenReady().then(() => {
     }
   })
 
+  ipcMain.handle('stealth:get', () => stealthActive)
+  ipcMain.handle('stealth:toggle', () => {
+    toggleStealth()
+    return stealthActive
+  })
+
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -192,9 +215,11 @@ app.on('before-quit', () => {
   visualShortcut?.dispose()
   visualVoiceFollowUpShortcut?.dispose()
   textNewTopicShortcut?.dispose()
+  stealthShortcut?.dispose()
   visualShortcut = null
   visualVoiceFollowUpShortcut = null
   textNewTopicShortcut = null
+  stealthShortcut = null
 })
 
 process.on('uncaughtException', (error) => {

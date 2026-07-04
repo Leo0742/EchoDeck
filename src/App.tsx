@@ -56,6 +56,7 @@ export function App() {
       transcriptDefaultExpanded: false, visualPreviewDefaultExpanded: false, showVisualDebugPanel: false, rememberLayout: true,
       questionCardDetailsDefault: false, showTextContextInline: false
     },
+    stealthShortcut: 'CommandOrControl+Shift+D',
     missing: []
   })
   const [view, setView] = useState<'live' | 'settings'>('live')
@@ -76,6 +77,7 @@ export function App() {
   const [manualQuestion, setManualQuestion] = useState('')
   const [visualAnswer, setVisualAnswer] = useState(initialVisualAnswerState)
   const [textContext, setTextContext] = useState<TextContextSnapshot>({ enabled: true, compactContext: '', turnCount: 0, charCount: 0 })
+  const [stealthActive, setStealthActive] = useState(false)
   const microphone = useRef(new MicrophoneCapture())
   const segmentsRef = useRef(segments)
   const partialRef = useRef(partial)
@@ -238,8 +240,10 @@ export function App() {
       setTextContext(event.snapshot)
       if (event.cleared) setNotice('Text context cleared. Transcript and Visual session were kept.')
     })
+    void api.getStealth().then(setStealthActive)
+    const offStealth = api.onStealthToggle((active) => setStealthActive(active))
     return () => {
-      offStt(); offAnswers(); offVisualAnswer(); offTextContext()
+      offStt(); offAnswers(); offVisualAnswer(); offTextContext(); offStealth()
       if (visualResponseTimerRef.current) clearTimeout(visualResponseTimerRef.current)
     }
   }, [])
@@ -529,6 +533,11 @@ export function App() {
     if (!result.ok) setNotice(result.error ?? 'Could not clear text context.')
   }, [])
 
+  const toggleStealth = useCallback(() => {
+    if (!api) return
+    void api.toggleStealth().then(setStealthActive)
+  }, [])
+
   const busy = Object.values(answers).some((answer) => answer.status === 'loading' || answer.status === 'streaming')
   const visualBusy = visualAnswer.status === 'capturing' || visualAnswer.status === 'sending' || visualAnswer.status === 'streaming'
   const hasTranscript = segments.length > 0 || Boolean(partial?.text.trim())
@@ -588,6 +597,9 @@ export function App() {
         showBenchmarkButton={config.ui.showBenchmarkButton}
         onToggleContextDetails={() => setShowContextDetails((visible) => !visible)}
         onResetLayout={() => { setLayoutResetNonce((value) => value + 1); setNotice('Live workspace layout reset.') }}
+        stealthActive={stealthActive}
+        onToggleStealth={toggleStealth}
+        stealthShortcut={config.stealthShortcut}
       />
 
       <div className="status-stack">

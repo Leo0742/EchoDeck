@@ -49,7 +49,8 @@ export const config = {
   autoAnswerCooldownMs: positiveInt(process.env.AUTO_ANSWER_COOLDOWN_MS, 6000),
   answerProviderFirstTokenTimeoutMs: positiveInt(process.env.ANSWER_PROVIDER_FIRST_TOKEN_TIMEOUT_MS, 10000),
   answerMaxTokens: positiveInt(process.env.ANSWER_MAX_TOKENS, 120),
-  answerTemperature: numberInRange(process.env.ANSWER_TEMPERATURE, 0.2, 0, 2)
+  answerTemperature: numberInRange(process.env.ANSWER_TEMPERATURE, 0.2, 0, 2),
+  stealthShortcut: process.env.STEALTH_SHORTCUT?.trim() || 'CommandOrControl+Shift+D'
 }
 
 export function protoPath() {
@@ -107,6 +108,7 @@ export function safeConfig(
       shortcutDiagnostic
     },
     ui: config.ui,
+    stealthShortcut: config.stealthShortcut,
     missing: [...new Set(missing)]
   }
 }

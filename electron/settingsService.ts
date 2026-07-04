@@ -88,7 +88,8 @@ export const settingsGroups: SettingsGroup[] = [
       field('TEXT_CONTEXT_NEW_TOPIC_SHORTCUT', 'New topic', 'text', 'CommandOrControl+Shift+N'),
       field('VISION_GLOBAL_SHORTCUT', 'Ask Screen', 'text', 'CommandOrControl+Shift+S'),
       field('VISION_GLOBAL_SHORTCUT_FALLBACK', 'Ask Screen fallback', 'text', 'CommandOrControl+Option+S'),
-      field('VISION_VOICE_FOLLOWUP_SHORTCUT', 'Visual voice follow-up', 'text', 'CommandOrControl+Shift+V')
+      field('VISION_VOICE_FOLLOWUP_SHORTCUT', 'Visual voice follow-up', 'text', 'CommandOrControl+Shift+V'),
+      field('STEALTH_SHORTCUT', 'Stealth mode', 'text', 'CommandOrControl+Shift+D')
     ]
   },
   {
