@@ -1,0 +1,10 @@
+[Unit]
+Description=EchoDeck Question Detector Lab evaluation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/echodeck-detector-lab
+EnvironmentFile=/opt/echodeck-detector-lab/.env.detector-lab
+ExecStart=/usr/bin/npm run detector:hourly

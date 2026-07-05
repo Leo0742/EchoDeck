@@ -10,3 +10,10 @@ release/
 *.log
 coverage/
 AGENTS.md
+.env.detector-lab
+detector-lab/reports/latest.json
+detector-lab/reports/latest.md
+detector-lab/reports/failures.jsonl
+detector-lab/reports/history/
+detector-lab/datasets/general/*.jsonl
+detector-lab/datasets/general/*_summary.md

@@ -17,5 +17,5 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "electron", "electron.vite.config.ts", "vite.config.ts"]
+  "include": ["src", "electron", "detector-lab/src", "electron.vite.config.ts", "vite.config.ts"]
 }

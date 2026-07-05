@@ -12,7 +12,11 @@
     "build:mac": "npm run build && electron-builder --mac",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "detector:eval": "tsx detector-lab/src/evaluateDataset.ts",
+    "detector:report": "tsx detector-lab/src/renderReport.ts",
+    "detector:hourly": "tsx detector-lab/src/hourly.ts",
+    "detector:telegram:chat-id": "tsx detector-lab/src/chatId.ts"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.13.4",
@@ -30,6 +34,7 @@
     "electron": "40.4.1",
     "electron-builder": "^25.1.8",
     "electron-vite": "^3.0.0",
+    "tsx": "^4.23.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vitest": "^2.1.8"
@@ -52,7 +57,10 @@
     ],
     "mac": {
       "category": "public.app-category.productivity",
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "extendInfo": {
         "NSMicrophoneUsageDescription": "EchoDeck uses the microphone only while live transcription is running."
       }
