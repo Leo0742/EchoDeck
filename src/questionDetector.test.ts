@@ -76,6 +76,74 @@ const candidateAnswers = [
   'Это стиль API для взаимодействия через HTTP.'
 ]
 
+const pythonValidationPrompts = [
+  'Что такое GIL в Python?',
+  'что такое джил в питоне',
+  'объясни референс каунтинг',
+  'что такое мьютабл дефолт аргумент',
+  'расскажи про фаст апи',
+  'что делает пайдентик',
+  'чем нампай быстрее обычного пайтона',
+  'объясни пайторч тензоры',
+  'что такое пайтест фикстура',
+  'как работает асинкио и ивент луп',
+  'Give example использования pytest.',
+  'Give a short example of pandas.'
+]
+
+const pythonContextualPrompts = [
+  'А пример кода?',
+  'А как это связано с GIL?',
+  'А если это FastAPI проект?',
+  'А что с памятью?',
+  'Can you show code?',
+  'How would you debug it?'
+]
+
+const pythonCandidateAnswers = [
+  'В моём проекте FastAPI я использовал похожий подход.',
+  'Я бы сначала написал тест, который воспроизводит ошибку.',
+  'Основная идея в том, что Python управляет памятью автоматически.',
+  'Также важно понимать разницу между CPU-bound и IO-bound задачами.',
+  'In my FastAPI project, I used a similar approach.',
+  'I would first write a test that reproduces the bug.',
+  'The main idea is that Python manages memory automatically.',
+  'It is also important to separate CPU-bound and IO-bound work.'
+]
+
+const heldoutGeneralPrompts = [
+  'Давай обсудим API gateway. Как ты это объяснишь?',
+  'У тебя на проекте появляется idempotency. Что ты делаешь первым делом?',
+  'Представь, что rollback внезапно ломается в проде. Какой план диагностики?',
+  'В каких случаях cache stampede может быть плохим решением?',
+  'How would you monitor rate limiter in production?',
+  'Can you walk me through query plan step by step?',
+  'В каких случаях union find может быть плохим решением?'
+]
+
+const heldoutGeneralContextualPrompts = [
+  'А если пользователь жалуется, но логов нет?',
+  'И как это проверить тестами?',
+  'Что бы ты сказал тимлиду?',
+  'А какие метрики смотреть?',
+  'What is the smallest example?',
+  'Which metrics matter here?'
+]
+
+const heldoutGeneralCandidateAnswers = [
+  'В моём проекте похожая проблема решалась через более явное разделение ответственности.',
+  'Я не уверен на сто процентов, но начал бы с простого воспроизведения бага.',
+  'Основная идея здесь в том, чтобы уменьшить связанность компонентов.',
+  'Я бы не стал сразу добавлять сложную инфраструктуру без измерений.',
+  'In my project, a similar issue was solved by separating responsibilities.',
+  'I am not fully sure, but I would start with a minimal reproduction.',
+  'The main idea here is to reduce coupling between components.',
+  'I would not add complex infrastructure without measurements.',
+  'У меня был учебный пример, где это помогло упростить backend код.',
+  'I think we should compare solution complexity with real value.',
+  'I had a student project where this made the backend code easier to maintain.'
+]
+
 const rejectedNoise = [
   'спасибо',
   'окей',
@@ -132,6 +200,30 @@ describe('aggressive interview question detection', () => {
   })
 
   it.each(candidateAnswers)('rejects candidate-answer regression: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(pythonValidationPrompts)('accepts Python validation prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(true)
+  })
+
+  it.each(pythonContextualPrompts)('accepts Python contextual validation prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text, hasTextContext: true }).detected).toBe(true)
+  })
+
+  it.each(pythonCandidateAnswers)('rejects Python candidate answer: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(heldoutGeneralPrompts)('accepts held-out general prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(true)
+  })
+
+  it.each(heldoutGeneralContextualPrompts)('accepts held-out contextual prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text, hasTextContext: true }).detected).toBe(true)
+  })
+
+  it.each(heldoutGeneralCandidateAnswers)('rejects held-out candidate answer: %s', (text) => {
     expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
   })
 

@@ -19,5 +19,8 @@ detector-lab/reports/latest-codex-handoff.json
 detector-lab/reports/latest-failure-groups.json
 detector-lab/reports/latest-regression-candidates.jsonl
 detector-lab/reports/history/
+detector-lab/reports/validation/
 detector-lab/datasets/general/*.jsonl
 detector-lab/datasets/general/*_summary.md
+detector-lab/datasets/**/*.jsonl
+detector-lab/datasets/*_summary.md

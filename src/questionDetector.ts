@@ -48,7 +48,8 @@ const ANSWER_LIKE = [
   'i have used', 'i worked with', 'my experience', 'the main idea is',
   'it is also important', 'first i would',
   'я бы не', 'я бы начал', 'я бы проверил', 'в моем проекте', 'в моём проекте',
-  'я использовал', 'основная идея', 'сначала я бы', 'это стиль'
+  'я использовал', 'основная идея', 'сначала я бы', 'это стиль',
+  'у меня был учебный пример', 'i think we should', 'i had a student project'
 ]
 
 const STARTER_PATTERNS = [
@@ -61,7 +62,8 @@ const STARTER_PATTERNS = [
   'what would you check', 'how would you', 'why should we', 'tell me about', 'describe',
   'расскажи', 'объясни', 'опиши', 'назови', 'приведи пример', 'реши', 'можешь решить',
   'compare', 'give examples', 'give an example', 'give me an example', 'show an example',
-  'provide an example', 'name examples', 'list examples', 'solve this', 'explain the slide'
+  'give example', 'give a short example', 'provide an example', 'name examples', 'list examples',
+  'solve this', 'explain the slide'
 ]
 
 const FILLER_OR_NOISE = new Set([
@@ -91,7 +93,14 @@ const FOLLOW_UP_PATTERNS = [
   /^(?:а\s+)?(?:в проде|в продакшене) что бы (?:ты|вы) проверил(?:и)?$/u,
   /^что бы (?:ты|вы) проверил(?:и)? (?:в проде|в продакшене)$/u,
   /^what would you check in production$/u,
-  /^what about (?:security|performance|memory)$/u
+  /^what about (?:security|performance|memory)$/u,
+  /^и как это проверить тестами$/u
+]
+
+const INTERVIEW_FRAME_PATTERNS = [
+  /^давай обсудим .+ как (?:ты|вы) это объясн(?:ишь|ите)$/u,
+  /^у тебя на проекте появляется .+ что ты делаешь первым делом$/u,
+  /^в каких случаях .+ может быть плохим решением$/u
 ]
 
 const DIRECT_QUESTION_PATTERNS = [
@@ -106,7 +115,7 @@ const DIRECT_QUESTION_PATTERNS = [
 const IMPERATIVE_PATTERNS = [
   /(?:^|\s)(?:расскажи|расскажите|объясни|объясните|опиши|опишите|назови|назовите|приведи|приведите|сравни|сравните|реши|решите|покажи|покажите|представь|представьте)(?=\s|$)/u,
   /(?:^|\s)можешь решить(?:\s|$)/u,
-  /\b(?:explain|describe|compare|solve|show|give examples|give an example|give me an example|show an example|provide an example|name examples|list examples|tell me)\b/u
+  /\b(?:explain|describe|compare|solve|show|give examples|give example|give an example|give me an example|give a short example|show an example|provide an example|name examples|list examples|tell me)\b/u
 ]
 
 const TECHNICAL_TOPIC_PATTERNS = [
@@ -240,7 +249,7 @@ function questionScore(text: string) {
 
 function isCandidateAnswerLike(lower: string) {
   const normalized = lower.trim()
-  return ANSWER_LIKE.some((phrase) => normalized.startsWith(phrase))
+  return ANSWER_LIKE.some((phrase) => normalized === phrase || normalized.startsWith(`${phrase} `))
 }
 
 function isHouseholdAssistantCommand(text: string) {
@@ -309,6 +318,10 @@ export function classifyInterviewPrompt(text: string, options: {
     return options.hasVisualContext
       ? { detected: true, confidence: options.source === 'final' ? 0.9 : 0.84, reason: 'visual-follow-up' }
       : { detected: false, confidence: 0, reason: 'rejected-visual-follow-up-no-context' }
+  }
+
+  if (matchesAny(normalized, INTERVIEW_FRAME_PATTERNS)) {
+    return { detected: true, confidence: options.source === 'final' ? 0.92 : 0.86, reason: 'interview-frame' }
   }
 
   const directQuestion = matchesAny(normalized, DIRECT_QUESTION_PATTERNS)
@@ -491,6 +504,7 @@ function recentContext(segments: TranscriptSegment[] = [], partial: PartialTrans
 export function detectQuestion(input: DetectQuestionInput): QuestionDetection {
   const now = input.now ?? Date.now()
   const cleaned = normalizeObviousSttArtifacts(input.text)
+  const wholeAnswerLike = input.source !== 'manual' && isCandidateAnswerLike(normalizeForComparison(cleaned))
   const extracted = input.source === 'manual'
     ? {
         text: clampCandidate(cleaned),
@@ -499,7 +513,7 @@ export function detectQuestion(input: DetectQuestionInput): QuestionDetection {
         language: detectLanguage(cleaned),
         reason: 'manual'
       }
-    : extractLatestQuestionCandidate(cleaned, input.segments)
+    : wholeAnswerLike ? null : extractLatestQuestionCandidate(cleaned, input.segments)
   let candidate = extracted?.text ?? clampCandidate(cleaned)
   const manualText = normalizeForComparison(candidate)
   let classification = input.source === 'manual'
