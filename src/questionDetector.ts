@@ -328,6 +328,9 @@ export function classifyInterviewPrompt(text: string, options: {
   const hasContext = Boolean(options.hasTextContext || options.hasVisualContext)
 
   if (!normalized) return { detected: false, confidence: 0, reason: 'rejected-empty' }
+  if (normalized === 'visual context active screenshot slide task') {
+    return { detected: false, confidence: 0, reason: 'rejected-dataset-marker' }
+  }
   if (FILLER_OR_NOISE.has(normalized) || isRepeatedFiller(normalized)) {
     return { detected: false, confidence: 0, reason: 'rejected-filler-noise' }
   }

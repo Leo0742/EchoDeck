@@ -369,6 +369,13 @@ describe('aggressive interview question detection', () => {
     expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
   })
 
+  it('rejects an artificial visual-context dataset marker in the live detector', () => {
+    expect(detectQuestion({ source: 'final', text: '[visual context active: screenshot/slide/task]' })).toMatchObject({
+      detected: false,
+      reason: 'rejected-dataset-marker'
+    })
+  })
+
   it.each(adversarialAdditionalContextualPrompts)('accepts additional adversarial contextual prompt: %s', (text) => {
     expect(detectQuestion({ source: 'final', text, hasTextContext: true }).detected).toBe(true)
   })
