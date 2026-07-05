@@ -65,16 +65,16 @@ export function Toolbar(props: ToolbarProps) {
         <button className="button button-accent" onClick={props.onAskRecent}>
           <Sparkles size={15} /> Ask last {props.windowSeconds}s <kbd>{props.hotkey}</kbd>
         </button>
-        <button className={`button ${props.autoAnswerEnabled ? 'button-live' : ''}`} onClick={props.onToggleAutoAnswer} title="Automatically answers detected interview questions.">
-          <Bot size={15} /> Auto {props.autoAnswerEnabled ? 'ON' : 'OFF'}
+        <button className="button button-visual" onClick={props.onAskScreen} disabled={props.askScreenDisabled} title="Capture the display under the cursor once and ask the visual model">
+          <ScanSearch size={15} /> Ask Screen <kbd>{formatVisualShortcut(activeShortcut)}</kbd>
         </button>
+        {shortcutUnavailable ? <span className="shortcut-warning" title={shortcutDiagnostic.registrationError}>Global Ask Screen shortcut unavailable</span> : null}
         {props.onOpenSettings ? <button className="button toolbar-settings" onClick={props.onOpenSettings}><Settings2 size={15} /> Settings</button> : null}
         <details className="more-menu">
           <summary className="button" aria-label="More actions"><Menu size={15} /> More</summary>
           <div className="more-menu-popover" role="menu" aria-label="Secondary actions">
             {props.textContext ? <button role="menuitem" onClick={props.onNewTopic} title="Clear only the normal text answer context"><FilePlus2 size={14} /> New topic <kbd>{formatVisualShortcut(props.textContext.newTopicShortcutDiagnostic?.registeredShortcut || props.textContext.newTopicShortcut)}</kbd></button> : null}
-            <button role="menuitem" className="button-visual" onClick={props.onAskScreen} disabled={props.askScreenDisabled} title="Capture the display under the cursor once and ask the visual model"><ScanSearch size={14} /> Ask Screen <kbd>{formatVisualShortcut(activeShortcut)}</kbd></button>
-            {shortcutUnavailable ? <span className="menu-warning" title={shortcutDiagnostic.registrationError}>Global Ask Screen shortcut unavailable</span> : null}
+            <button role="menuitem" className={props.autoAnswerEnabled ? 'button-live' : undefined} onClick={props.onToggleAutoAnswer} title="Automatically answers detected interview questions."><Bot size={14} /> Auto {props.autoAnswerEnabled ? 'ON' : 'OFF'}</button>
             {props.voiceVisualFollowUpAvailable ? <button role="menuitem" className="button-visual" onClick={props.onVoiceVisualFollowUp} disabled={props.voiceVisualFollowUpDisabled} title={props.voiceVisualFollowUpDisabled ? 'Capture a screen first, then ask voice follow-ups about it.' : 'Reuse the current screenshot and ask using recent speech.'}><Mic size={14} /> Ask visual from speech</button> : null}
             {props.onToggleCompact ? <button role="menuitem" onClick={props.onToggleCompact}><Minimize2 size={14} /> Compact {props.compactActive ? 'ON' : 'OFF'} <kbd>{formatShortcutBadge(compactShortcut)}</kbd></button> : null}
             {compactShortcutWarning ? <span className="menu-warning" title={props.compactShortcutDiagnostic?.registrationError}>{compactShortcutWarning}</span> : null}

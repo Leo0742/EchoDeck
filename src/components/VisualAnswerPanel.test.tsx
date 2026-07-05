@@ -83,8 +83,8 @@ describe('Visual Answer UI', () => {
       askScreenDisabled autoAnswerEnabled onToggleAutoAnswer={noop} benchmarkMode={false} benchmarkDisabled={false} onToggleBenchmark={noop}
       windowSeconds={15} hotkey="H" visualShortcut={visualConfig}
     />)
-    expect(idleToolbar).toMatch(/class="button-visual"[^>]*title="Capture/)
-    expect(busyToolbar).toMatch(/class="button-visual"[^>]*disabled=""/)
+    expect(idleToolbar).toMatch(/class="button button-visual"[^>]*title="Capture/)
+    expect(busyToolbar).toMatch(/class="button button-visual"[^>]*disabled=""/)
 
     const busyState = beginVisualAnswerRequest(1000)
     const busyEmpty = renderToStaticMarkup(<VisualEmptyState state={busyState} onAskScreen={noop} />)
