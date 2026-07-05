@@ -38,4 +38,17 @@ describe('AnswerWorkspace', () => {
     expect(html).toContain('Full answer')
     expect(html).toContain('Timeout')
   })
+
+  it('renders fenced code and keeps the streaming caret', () => {
+    const streamingAnswers = {
+      ...answers,
+      'yandex-pro': { status: 'streaming' as const, text: '```python\nprint("hello")\n```' }
+    }
+    const html = renderToStaticMarkup(
+      <AnswerWorkspace models={models} answers={streamingAnswers} benchmarkMode={false} onCopy={() => undefined} />
+    )
+    expect(html).toContain('<pre><code>print(&quot;hello&quot;)</code></pre>')
+    expect(html).not.toContain('```python')
+    expect(html).toContain('stream-caret')
+  })
 })

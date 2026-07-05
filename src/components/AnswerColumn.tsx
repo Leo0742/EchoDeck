@@ -1,5 +1,6 @@
 import { Check, Copy, LoaderCircle } from 'lucide-react'
 import type { AnswerErrorKind, AnswerStatus, AskSource } from '../types'
+import { AnswerContent } from './AnswerContent'
 
 interface AnswerColumnProps {
   title: string
@@ -39,7 +40,7 @@ export function AnswerColumn({ title, sequence, status, text, error, firstTokenM
       </header>
       <div className="answer-body" aria-live="polite">
         {error ? <p className="answer-error">{error}</p> : null}
-        {!error && text ? <p>{text}<span className={busy ? 'stream-caret' : ''} /></p> : null}
+        {!error && text ? <div className="answer-rendered"><AnswerContent text={text} />{busy ? <span className="stream-caret" /> : null}</div> : null}
         {!error && !text ? <p className="answer-placeholder">Ask from the recent transcript or type a question below.</p> : null}
       </div>
       <footer className="answer-footer">
