@@ -22,7 +22,7 @@ Answer the latest question using the current topic context if relevant.
 If the latest question is a follow-up, resolve references like "this", "it", "этого", "это", and "данный подход" from the topic context.
 Give a short answer the user can say aloud.
 ${languageRule}
-Be concise: 2-4 short sentences.
+Be concise by default. If the question asks for code, an example, steps, debugging, or comparison, include the necessary short structure or fenced code block. Keep the answer practical and easy to say aloud, but do not omit essential code or reasoning.
 
 Rules:
 - The latest question has priority.

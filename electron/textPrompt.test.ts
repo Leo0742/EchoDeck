@@ -57,4 +57,15 @@ describe('text answer prompt', () => {
     expect(prompt).toContain(rawQuestion)
     expect(prompt).toContain(rawTranscript)
   })
+
+  it('keeps answers concise by default while allowing useful structure and code', () => {
+    const system = buildTextSystemInstruction('auto')
+    expect(system).not.toContain('2-4 short sentences')
+    expect(system).toContain('Be concise by default.')
+    expect(system).toContain('code, an example, steps, debugging, or comparison')
+    expect(system).toContain('fenced code block')
+    expect(system).toContain('practical and easy to say aloud')
+    expect(system).toContain('Junior Python Developer interview')
+    expect(system).toContain('noisy speech-to-text')
+  })
 })
