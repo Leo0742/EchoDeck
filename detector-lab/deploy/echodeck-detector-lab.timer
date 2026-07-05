@@ -1,0 +1,11 @@
+[Unit]
+Description=Run EchoDeck Question Detector Lab hourly
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+Persistent=true
+Unit=echodeck-detector-lab.service
+
+[Install]
+WantedBy=timers.target
