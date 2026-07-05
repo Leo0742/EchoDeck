@@ -43,7 +43,12 @@ const ANSWER_LIKE = [
   'да у меня был опыт', 'у меня был опыт', 'я делал', 'я бы сначала', 'потому что',
   'я работал', 'у меня есть', 'нет', 'да', 'я в основном', 'также', 'ещё', 'еще',
   'сначала проверил', 'i worked', 'i have experience', 'i would check',
-  'i would first', 'because', 'also', 'yes i have'
+  'i would first', 'because', 'also', 'yes i have',
+  'i would not', 'i would start', 'in my project', 'in our project', 'i used',
+  'i have used', 'i worked with', 'my experience', 'the main idea is',
+  'it is also important', 'first i would',
+  'я бы не', 'я бы начал', 'я бы проверил', 'в моем проекте', 'в моём проекте',
+  'я использовал', 'основная идея', 'сначала я бы', 'это стиль'
 ]
 
 const STARTER_PATTERNS = [
@@ -55,7 +60,8 @@ const STARTER_PATTERNS = [
   'what is the difference', 'do you have experience', 'have you worked with',
   'what would you check', 'how would you', 'why should we', 'tell me about', 'describe',
   'расскажи', 'объясни', 'опиши', 'назови', 'приведи пример', 'реши', 'можешь решить',
-  'compare', 'give examples', 'solve this', 'explain the slide'
+  'compare', 'give examples', 'give an example', 'give me an example', 'show an example',
+  'provide an example', 'name examples', 'list examples', 'solve this', 'explain the slide'
 ]
 
 const FILLER_OR_NOISE = new Set([
@@ -69,6 +75,7 @@ const FOLLOW_UP_PATTERNS = [
   /^(?:а\s+)?зачем$/u,
   /^(?:а\s+)?как именно$/u,
   /^подробнее$/u,
+  /^подробней$/u,
   /^(?:а\s+)?плюсы и минусы$/u,
   /^назови примеры$/u,
   /^что дальше$/u,
@@ -77,21 +84,29 @@ const FOLLOW_UP_PATTERNS = [
   /^and why$/u,
   /^give examples$/u,
   /^can you explain more$/u,
-  /^what about (?:the )?pros and cons$/u
+  /^what about (?:the )?pros and cons$/u,
+  /^(?:а\s+)?(?:что|как) по (?:памяти|безопасности|производительности)$/u,
+  /^(?:а\s+)?по (?:памяти|безопасности|производительности)$/u,
+  /^(?:а\s+)?(?:память|безопасность|производительность)$/u,
+  /^(?:а\s+)?(?:в проде|в продакшене) что бы (?:ты|вы) проверил(?:и)?$/u,
+  /^что бы (?:ты|вы) проверил(?:и)? (?:в проде|в продакшене)$/u,
+  /^what would you check in production$/u,
+  /^what about (?:security|performance|memory)$/u
 ]
 
 const DIRECT_QUESTION_PATTERNS = [
   /^(?:а\s+)?(?:что|кто|где|когда|почему|зачем|как|какой|какая|какие|чем|в чем|в чём)(?:\s|$)/u,
   /^(?:what|who|where|when|why|how|which|can|could|would|do|does|is|are)\b/u,
   /(?:^|\s)(?:что такое|чем отличается|в чем разница|в чём разница)(?:\s|$)/u,
+  /(?:^|\s)для чего нужен(?:о|а|ы)?(?:\s|$)/u,
   /(?:^|\s)что (?:вы )?будете (?:делать|проверять)(?:\s|$)/u,
   /\b(?:what is|difference between|pros and cons)\b/u
 ]
 
 const IMPERATIVE_PATTERNS = [
-  /(?:^|\s)(?:расскажи|расскажите|объясни|объясните|опиши|опишите|назови|назовите|приведи|приведите|сравни|сравните|реши|решите|покажи|покажите|представьте)(?=\s|$)/u,
+  /(?:^|\s)(?:расскажи|расскажите|объясни|объясните|опиши|опишите|назови|назовите|приведи|приведите|сравни|сравните|реши|решите|покажи|покажите|представь|представьте)(?=\s|$)/u,
   /(?:^|\s)можешь решить(?:\s|$)/u,
-  /\b(?:explain|describe|compare|solve|show|give examples|tell me)\b/u
+  /\b(?:explain|describe|compare|solve|show|give examples|give an example|give me an example|show an example|provide an example|name examples|list examples|tell me)\b/u
 ]
 
 const TECHNICAL_TOPIC_PATTERNS = [
@@ -121,7 +136,7 @@ const HOUSEHOLD_ASSISTANT_PATTERNS = [
   /\b(?:turn|switch) (?:on|off) .{0,30}\b(?:light|lights|lamp|lamps)\b/u,
   /\b(?:set|start|cancel|stop) .{0,24}\b(?:timer|alarm)\b/u,
   /\b(?:play|pause|stop) .{0,30}\b(?:music|song|podcast)\b/u,
-  /\b(?:call|text|message|remind)\b/u,
+  /^(?:call|text|message|remind)\b/u,
   /(?:^|\s)(?:включи|выключи) .{0,30}(?:свет|лампу|музыку)(?=\s|$)/u,
   /(?:^|\s)(?:поставь|запусти|останови|отмени) .{0,24}(?:таймер|будильник)(?=\s|$)/u,
   /(?:^|\s)(?:позвони|напомни|отправь сообщение)(?=\s|$)/u

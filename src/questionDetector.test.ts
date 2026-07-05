@@ -37,6 +37,45 @@ const contextualFollowUps = [
   'give examples'
 ]
 
+const tunedContextualFollowUps = [
+  'Подробней.',
+  'Что по памяти?',
+  'А по безопасности?',
+  'А если пользователей миллион?',
+  'А в проде что бы ты проверил?',
+  'What would you check in production?',
+  'What about performance?'
+]
+
+const tunedImperativeAndTroubleshootingPrompts = [
+  'Give an example of using containers.',
+  'Give me an example of Docker Compose.',
+  'Show an example of a cache strategy.',
+  'Provide an example of API versioning.',
+  'Представь, что в проекте проблема с деплой. Что ты будешь проверять?',
+  'Представь, что в проекте проблема с инкапсуляцию. Что ты будешь проверять?',
+  'Представь, что в проекте проблема с обучение. Что ты будешь проверять?',
+  'Для чего нужен шардинг базы?',
+  'Describe pros and cons of message queues.',
+  'How does message queues work?',
+  'Can you explain what message queues is?',
+  'Compare message queues and HTTP.'
+]
+
+const candidateAnswers = [
+  'I would not make the architecture more complex without a clear reason.',
+  'In my project, I used a similar approach for the backend part.',
+  'I would first check logs, configuration, and recent changes.',
+  'The main idea is to separate responsibilities between components.',
+  'It is also important to add tests so old logic is not broken.',
+  'Я бы не стал сразу усложнять архитектуру без понятной причины.',
+  'Я бы сначала проверил логи, конфигурацию и последние изменения.',
+  'В моём проекте я использовал похожий подход для backend части.',
+  'Основная идея в том, чтобы разделить ответственность между компонентами.',
+  'Также важно написать тесты, чтобы не сломать старую логику.',
+  'Это стиль API для взаимодействия через HTTP.'
+]
+
 const rejectedNoise = [
   'спасибо',
   'окей',
@@ -68,6 +107,32 @@ describe('aggressive interview question detection', () => {
     const detection = detectQuestion({ source: 'final', text })
     expect(detection.detected).toBe(false)
     expect(detection.reason).toBe('rejected-too-short-no-context')
+  })
+
+  it.each(tunedContextualFollowUps)('accepts tuned contextual follow-up: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text, hasTextContext: true })).toMatchObject({
+      detected: true,
+      reason: 'short-follow-up-with-context'
+    })
+  })
+
+  it.each(['Подробней.', 'Что по памяти?', 'А по безопасности?'])('rejects tuned follow-up without context: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text })).toMatchObject({
+      detected: false,
+      reason: 'rejected-too-short-no-context'
+    })
+  })
+
+  it('accepts the remaining short security follow-up with context', () => {
+    expect(detectQuestion({ source: 'final', text: 'А безопасность?', hasTextContext: true }).detected).toBe(true)
+  })
+
+  it.each(tunedImperativeAndTroubleshootingPrompts)('accepts lab regression prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(true)
+  })
+
+  it.each(candidateAnswers)('rejects candidate-answer regression: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
   })
 
   it.each(rejectedNoise)('rejects household or conversational noise: %s', (text) => {
