@@ -144,6 +144,119 @@ const heldoutGeneralCandidateAnswers = [
   'I had a student project where this made the backend code easier to maintain.'
 ]
 
+const adversarialMessyPrompts = [
+  'окей а вот с FastAPI как быть',
+  'слушай а если GIL падает только ночью',
+  'ну допустим у тебя PostgreSQL и оно начинает тупить',
+  'вот ты сказал index, а минус какой',
+  'так а mutable default почему опасен',
+  'и как бы ты это дебажил если там asyncio',
+  'а если в проде Redis отваливается',
+  'по SQLAlchemy что бы ты проверял первым',
+  'давай без теории, как ты проверишь Docker',
+  'смотри, пользователь говорит что FastAPI не работает, твои действия',
+  'а если логов нет, но есть подозрение на deadlock',
+  'какой самый простой пример с pytest fixture',
+  'как объяснить GIL джуну',
+  'а если GIL starts failing in prod, что смотреть',
+  'what would you check если проблема в event loop',
+  'что делать if Docker breaks only under load',
+  'give short пример для Pydantic',
+  'а если PyTorch memory жрёт, что дальше',
+  'окей а вот с team conflict как быть',
+  'ну а почему это не решается просто через deadline'
+]
+
+const adversarialContextualPrompts = [
+  'а дальше',
+  'и что потом',
+  'а почему именно так',
+  'а если без логов',
+  'а если это не воспроизводится',
+  'а в проде',
+  'а под нагрузкой',
+  'а как проверить',
+  'а тестами как',
+  'а мониторинг какой',
+  'а метрики какие',
+  'а где узкое место',
+  'а что с памятью',
+  'а что с безопасностью',
+  'what about monitoring',
+  'which metrics',
+  'what is the bottleneck',
+  'what if rollback is impossible',
+  'and then',
+  'then а что с памятью',
+  'ну which metrics',
+  'окей what about memory'
+]
+
+const adversarialCandidateAnswers = [
+  'я бы это дебажил через логи и метрики',
+  'я сказал бы что проблема скорее всего в индексе',
+  'я не уверен почему это происходит, но начал бы с воспроизведения',
+  'в моём проекте база тупила из-за запроса',
+  'я объяснял это через пример с очередью',
+  'мне кажется тут сначала нужно понять контекст',
+  'я бы не стал добавлять очередь без измерений',
+  'я использовал FastAPI и pytest в учебном проекте',
+  'у меня был похожий случай с Docker',
+  'основная идея в том чтобы разделить ответственность',
+  'также важно не сломать старую логику',
+  'сначала я бы проверил конфигурацию и последние изменения',
+  'не могу точно сказать без логов',
+  'я думаю проблема может быть в соединениях с базой',
+  'I would debug it through logs and metrics',
+  'I would say the problem is probably in the index',
+  'I am not sure why it happens, but I would start with reproduction',
+  'in my project the database was slow because of one query',
+  'I explained it using a queue example',
+  'I think we first need to understand the context',
+  'I would not add a queue without measurements',
+  'I used FastAPI and pytest in a student project',
+  'I had a similar case with Docker',
+  'the main idea is to separate responsibilities',
+  'it is also important not to break old logic',
+  'first I would check configuration and recent changes',
+  'I cannot say exactly without logs',
+  'I think the issue may be in database connections',
+  'I need to explain it to the team later',
+  'я уже рассказал что такое REST',
+  'I am going to explain how a generator works',
+  'I already explained what REST is',
+  'the task said we should check indexes'
+]
+
+const adversarialNoise = ['can you hear me']
+
+const ambiguousTechnicalFragments = [
+  'REST', 'индексы', 'GIL', 'FastAPI', 'очередь', 'логирование', 'cache',
+  'Docker', 'pytest', 'asyncio', 'ну база', 'а память', 'security', 'performance'
+]
+
+const adversarialAdditionalContextualPrompts = [
+  'окей а как это объяснить проще',
+  'а вот what if there are millions of rows',
+  'окей why exactly',
+  'then а что сказал бы тимлиду',
+  'окей what about tests',
+  'then what if there are no logs'
+]
+
+const adversarialAdditionalMainPrompts = [
+  'okay, what would you do if TLS fails only at night',
+  'если connection pool замедляет систему, что смотреть',
+  'if blocking IO hurts performance, what do you inspect',
+  "let's say background tasks starts getting slow in production",
+  'right а если в проде Redis отваливается',
+  'so give short пример для Pydantic',
+  'слушай что делать if Docker breaks only under load',
+  'так какой самый простой пример с pytest fixture',
+  'ну где тут может быть bottleneck',
+  'right what happens if rollback fails'
+]
+
 const rejectedNoise = [
   'спасибо',
   'окей',
@@ -225,6 +338,47 @@ describe('aggressive interview question detection', () => {
 
   it.each(heldoutGeneralCandidateAnswers)('rejects held-out candidate answer: %s', (text) => {
     expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(adversarialMessyPrompts)('accepts adversarial messy prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(true)
+  })
+
+  it('accepts an adversarial visual follow-up only with visual context', () => {
+    expect(detectQuestion({ source: 'final', text: 'а это красное что значит', hasVisualContext: true }).detected).toBe(true)
+    expect(detectQuestion({ source: 'final', text: 'а это красное что значит' }).detected).toBe(false)
+  })
+
+  it.each(adversarialContextualPrompts)('accepts adversarial contextual prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text, hasTextContext: true }).detected).toBe(true)
+  })
+
+  it.each(adversarialContextualPrompts)('rejects adversarial contextual prompt without context: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(adversarialCandidateAnswers)('rejects adversarial candidate answer: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(adversarialNoise)('rejects adversarial conversational noise: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(ambiguousTechnicalFragments)('rejects ambiguous technical fragment without context: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(adversarialAdditionalContextualPrompts)('accepts additional adversarial contextual prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text, hasTextContext: true }).detected).toBe(true)
+  })
+
+  it.each(adversarialAdditionalContextualPrompts)('rejects additional adversarial contextual prompt without context: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(false)
+  })
+
+  it.each(adversarialAdditionalMainPrompts)('accepts additional adversarial main prompt: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text }).detected).toBe(true)
   })
 
   it.each(rejectedNoise)('rejects household or conversational noise: %s', (text) => {

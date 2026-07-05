@@ -49,7 +49,9 @@ const ANSWER_LIKE = [
   'it is also important', 'first i would',
   'я бы не', 'я бы начал', 'я бы проверил', 'в моем проекте', 'в моём проекте',
   'я использовал', 'основная идея', 'сначала я бы', 'это стиль',
-  'у меня был учебный пример', 'i think we should', 'i had a student project'
+  'у меня был учебный пример', 'i think we should', 'i had a student project',
+  'у меня был похожий случай', 'i had a similar case', 'i think the issue',
+  'i need to', 'я уже рассказал', 'i am going to', 'i already explained', 'the task said'
 ]
 
 const STARTER_PATTERNS = [
@@ -69,7 +71,7 @@ const STARTER_PATTERNS = [
 const FILLER_OR_NOISE = new Set([
   'спасибо', 'окей', 'ок', 'да', 'нет', 'угу', 'ага', 'эм', 'мм', 'м', 'ну',
   'thanks', 'thank you', 'okay', 'ok', 'yes', 'no', 'yeah', 'uh', 'um',
-  'громче', 'тише', 'музыка'
+  'громче', 'тише', 'музыка', 'can you hear me'
 ])
 
 const FOLLOW_UP_PATTERNS = [
@@ -101,6 +103,29 @@ const INTERVIEW_FRAME_PATTERNS = [
   /^давай обсудим .+ как (?:ты|вы) это объясн(?:ишь|ите)$/u,
   /^у тебя на проекте появляется .+ что ты делаешь первым делом$/u,
   /^в каких случаях .+ может быть плохим решением$/u
+]
+
+const MESSY_INTERVIEW_PATTERNS = [
+  /^(?:окей\s+)?а вот с .+ как быть$/u,
+  /^слушай а если .+/u,
+  /^ну допустим у тебя .+/u,
+  /^вот ты сказал .+ а .+/u,
+  /^так а .+ почему .+/u,
+  /^и как бы (?:ты|вы) .+/u,
+  /^по .+ что бы (?:ты|вы) проверял(?:и)? первым/u,
+  /^давай без теории .+/u,
+  /^смотри пользователь говорит .+ твои действия$/u,
+  /^а если (?:(?:в проде .+ отваливается)|(?:логов нет .+)|(?:.+ starts failing .+)|(?:.+ что (?:смотреть|дальше))|(?:.+ memory .+))$/u,
+  /^give short пример .+/u,
+  /^ну а почему .+/u,
+  /^what would you do if .+/u,
+  /^если .+ что смотреть$/u,
+  /^if .+ what do you inspect$/u,
+  /^let s say .+ starts getting slow in production$/u,
+  /^что делать if .+/u,
+  /^какой самый простой пример .+/u,
+  /^где тут может .+/u,
+  /^what happens if .+/u
 ]
 
 const DIRECT_QUESTION_PATTERNS = [
@@ -177,6 +202,13 @@ export function normalizeObviousSttArtifacts(text: string) {
     .replace(/(^|\s)ай\s+пи\s+ай(?=\s|$)/gi, '$1API')
     .replace(/(^|\s)граф\s+кюэ?л[ь]?(?=\s|$)/gi, '$1GraphQL')
     .replace(/(^|\s)фаст\s+(?:апи|эй\s+пи\s+ай)(?=\s|$)/gi, '$1FastAPI')
+    .replace(/(^|\s)(?:джил|гил)(?=\s|$)/gi, '$1GIL')
+    .replace(/(^|\s)фастэйпи(?=\s|$)/gi, '$1FastAPI')
+    .replace(/(^|\s)(?:пайдентик|пидантик)(?=\s|$)/gi, '$1Pydantic')
+    .replace(/(^|\s)(?:нампай|нумпай)(?=\s|$)/gi, '$1NumPy')
+    .replace(/(^|\s)(?:пайторч|питорч)(?=\s|$)/gi, '$1PyTorch')
+    .replace(/(^|\s)(?:асинкио|асинсио)(?=\s|$)/gi, '$1asyncio')
+    .replace(/(^|\s)ивент\s+луп(?=\s|$)/gi, '$1event loop')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -290,6 +322,8 @@ export function classifyInterviewPrompt(text: string, options: {
   hasVisualContext?: boolean
 }): PromptClassification {
   const normalized = normalizeForComparison(text)
+  const followUpNormalized = normalized.replace(/^(?:(?:окей|ну|then|а вот)\s+)+/u, '')
+  const promptNormalized = normalized.replace(/^(?:(?:окей|okay|ну|так|слушай|so|right)\s+)+/u, '')
   const wordCount = meaningfulWordCount(normalized)
   const hasContext = Boolean(options.hasTextContext || options.hasVisualContext)
 
@@ -304,8 +338,9 @@ export function classifyInterviewPrompt(text: string, options: {
     return { detected: false, confidence: 0, reason: 'rejected-answer-like' }
   }
 
-  const contextualFollowUp = matchesAny(normalized, FOLLOW_UP_PATTERNS)
-  const conditionalFollowUp = /^а если(?:\s|$)/u.test(normalized)
+  const adversarialContextualFollowUp = /^(?:а дальше|и что потом|а почему именно так|а в проде|а под нагрузкой|а как проверить|а как это объяснить проще|а тестами как|а мониторинг какой|а метрики какие|а где узкое место|а что с (?:памятью|безопасностью)|а что сказал бы тимлиду|what about (?:monitoring|tests)|which metrics|why exactly|what is the bottleneck|what if .+|and then)$/u.test(followUpNormalized)
+  const contextualFollowUp = matchesAny(followUpNormalized, FOLLOW_UP_PATTERNS) || adversarialContextualFollowUp
+  const conditionalFollowUp = /^а если(?:\s|$)/u.test(followUpNormalized)
   if ((contextualFollowUp || conditionalFollowUp) && hasContext) {
     return { detected: true, confidence: options.source === 'final' ? 0.86 : 0.8, reason: 'short-follow-up-with-context' }
   }
@@ -320,8 +355,18 @@ export function classifyInterviewPrompt(text: string, options: {
       : { detected: false, confidence: 0, reason: 'rejected-visual-follow-up-no-context' }
   }
 
+  if (/^а это .+ что значит$/u.test(followUpNormalized)) {
+    return options.hasVisualContext
+      ? { detected: true, confidence: options.source === 'final' ? 0.9 : 0.84, reason: 'visual-follow-up' }
+      : { detected: false, confidence: 0, reason: 'rejected-visual-follow-up-no-context' }
+  }
+
   if (matchesAny(normalized, INTERVIEW_FRAME_PATTERNS)) {
     return { detected: true, confidence: options.source === 'final' ? 0.92 : 0.86, reason: 'interview-frame' }
+  }
+
+  if (matchesAny(normalized, MESSY_INTERVIEW_PATTERNS) || matchesAny(promptNormalized, MESSY_INTERVIEW_PATTERNS)) {
+    return { detected: true, confidence: options.source === 'final' ? 0.9 : 0.84, reason: 'messy-interview-frame' }
   }
 
   const directQuestion = matchesAny(normalized, DIRECT_QUESTION_PATTERNS)
