@@ -1,5 +1,11 @@
 import type { AnswerLanguageMode, AskRequest } from '../src/types'
 
+export const JUNIOR_PYTHON_INTERVIEW_CONTEXT = `You are helping during a Junior Python Developer interview.
+The input may contain noisy speech-to-text, Russian, English, mixed language, and phonetic technical terms.
+Infer obvious technical names from context, but keep assumptions brief when the question is ambiguous.
+Default to a Junior-level explanation with a concise practical example; go deeper when explicitly asked.
+Be especially ready for Python GIL, FastAPI, Pydantic, SQLAlchemy, Alembic, pytest, NumPy, PyTorch, asyncio and the event loop, PostgreSQL, Redis, Docker, Kubernetes, JWT, and OAuth.`
+
 export function buildAnswerLanguageInstruction(answerLanguage: AnswerLanguageMode = 'auto') {
   return answerLanguage === 'ru'
     ? 'Answer in Russian unless the latest user question explicitly asks for another language.'
@@ -11,6 +17,7 @@ export function buildAnswerLanguageInstruction(answerLanguage: AnswerLanguageMod
 export function buildTextSystemInstruction(answerLanguage: AnswerLanguageMode = 'auto') {
   const languageRule = buildAnswerLanguageInstruction(answerLanguage)
   return `You are a fast interview answer assistant.
+${JUNIOR_PYTHON_INTERVIEW_CONTEXT}
 Answer the latest question using the current topic context if relevant.
 If the latest question is a follow-up, resolve references like "this", "it", "этого", "это", and "данный подход" from the topic context.
 Give a short answer the user can say aloud.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTextSystemInstruction, buildTextUserPrompt } from './textPrompt'
+import { buildTextSystemInstruction, buildTextUserPrompt, JUNIOR_PYTHON_INTERVIEW_CONTEXT } from './textPrompt'
 
 const request = {
   source: 'manual' as const,
@@ -34,5 +34,27 @@ describe('text answer prompt', () => {
     expect(buildTextSystemInstruction('ru')).toContain('Answer in Russian unless the latest user question explicitly asks for another language.')
     expect(buildTextSystemInstruction('en')).toContain('Answer in clear, simple English unless the latest user question explicitly asks for another language.')
     expect(buildTextSystemInstruction('auto')).toContain('Use the language of the latest clear question.')
+  })
+
+  it('shares the Junior Python interview context with every text provider', () => {
+    const system = buildTextSystemInstruction('auto')
+    expect(system).toContain(JUNIOR_PYTHON_INTERVIEW_CONTEXT)
+    expect(system).toContain('noisy speech-to-text')
+    expect(system).toContain('Russian, English, mixed language')
+    expect(system).toContain('Junior-level explanation')
+    expect(system).toContain('GIL, FastAPI, Pydantic, SQLAlchemy, Alembic, pytest, NumPy, PyTorch')
+    expect(system).toContain('PostgreSQL, Redis, Docker, Kubernetes, JWT, and OAuth')
+  })
+
+  it('preserves the raw question and recent transcript verbatim in the user prompt', () => {
+    const rawQuestion = 'ну а джил в пайтоне почему мешает потокам???'
+    const rawTranscript = 'Interviewer: фаст апи...  candidate: эээ, не уверен.'
+    const prompt = buildTextUserPrompt({
+      request: { source: 'transcript', text: rawQuestion, questionText: rawQuestion, recentContext: rawTranscript },
+      compactTextContext: '',
+      contextEnabled: false
+    })
+    expect(prompt).toContain(rawQuestion)
+    expect(prompt).toContain(rawTranscript)
   })
 })

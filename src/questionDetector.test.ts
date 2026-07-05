@@ -394,6 +394,32 @@ describe('aggressive interview question detection', () => {
     expect(detection.reason).toMatch(/^rejected-(?:filler-noise|household-command)$/)
   })
 
+  it.each([
+    'Сегодня мы обсуждаем GIL в Python.',
+    'The team uses Docker health checks in production.',
+    'This slide mentions a Kubernetes readiness probe.',
+    'JWT и OAuth часто встречается в backend-проектах.'
+  ])('rejects technical statements from the research dataset: %s', (text) => {
+    expect(detectQuestion({ source: 'final', text })).toMatchObject({
+      detected: false,
+      reason: 'rejected-statement-like'
+    })
+  })
+
+  it('rejects an English candidate opinion about a technical topic', () => {
+    expect(detectQuestion({ source: 'final', text: 'I think a Kubernetes readiness probe is useful here.' })).toMatchObject({
+      detected: false,
+      reason: 'rejected-answer-like'
+    })
+  })
+
+  it('accepts a hypothetical troubleshooting question without relying on punctuation', () => {
+    expect(detectQuestion({ source: 'final', text: 'Допустим сломался asyncio event loop что проверишь первым' })).toMatchObject({
+      detected: true,
+      reason: 'hypothetical-interview-frame'
+    })
+  })
+
   it('accepts visual deictic follow-ups only with an active visual context', () => {
     expect(detectQuestion({ source: 'final', text: 'объясни это', hasVisualContext: true })).toMatchObject({
       detected: true,
