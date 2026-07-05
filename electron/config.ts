@@ -50,6 +50,8 @@ export const config = {
   answerProviderFirstTokenTimeoutMs: positiveInt(process.env.ANSWER_PROVIDER_FIRST_TOKEN_TIMEOUT_MS, 10000),
   answerMaxTokens: positiveInt(process.env.ANSWER_MAX_TOKENS, 120),
   answerTemperature: numberInRange(process.env.ANSWER_TEMPERATURE, 0.2, 0, 2),
+  compactShortcut: process.env.COMPACT_GLOBAL_SHORTCUT?.trim() || 'CommandOrControl+Shift+C',
+  compactShortcutFallback: process.env.COMPACT_GLOBAL_SHORTCUT_FALLBACK?.trim() || 'CommandOrControl+Option+C',
   stealthShortcut: process.env.STEALTH_SHORTCUT?.trim() || 'CommandOrControl+Shift+D'
 }
 
@@ -62,7 +64,8 @@ export function protoPath() {
 export function safeConfig(
   shortcutDiagnostic?: VisualShortcutDiagnostic,
   voiceFollowUpShortcutDiagnostic?: VisualShortcutDiagnostic,
-  textNewTopicShortcutDiagnostic?: VisualShortcutDiagnostic
+  textNewTopicShortcutDiagnostic?: VisualShortcutDiagnostic,
+  compactShortcutDiagnostic?: VisualShortcutDiagnostic
 ) {
   const missing: string[] = []
   if (!config.yandexApiKey) missing.push('YANDEX_API_KEY')
@@ -86,7 +89,7 @@ export function safeConfig(
     autoAnswerMinChars: config.autoAnswerMinChars,
     autoAnswerCooldownMs: config.autoAnswerCooldownMs,
     answerProviderFirstTokenTimeoutMs: config.answerProviderFirstTokenTimeoutMs,
-    answerModels: config.answerModels.map(({ slot, id, label, provider, enabled, reasoning }) => ({ slot, id, label, provider, enabled, reasoning })),
+    answerModels: config.answerModels.map(({ slot, id, label, provider, model, modelUriEnv, enabled, reasoning }) => ({ slot, id, label, provider, model, modelUriEnv, enabled, reasoning })),
     textContext: { ...config.textContext, newTopicShortcutDiagnostic: textNewTopicShortcutDiagnostic },
     vision: {
       model: config.vision.model,
@@ -108,6 +111,9 @@ export function safeConfig(
       shortcutDiagnostic
     },
     ui: config.ui,
+    compactShortcut: config.compactShortcut,
+    compactShortcutFallback: config.compactShortcutFallback,
+    compactShortcutDiagnostic,
     stealthShortcut: config.stealthShortcut,
     missing: [...new Set(missing)]
   }

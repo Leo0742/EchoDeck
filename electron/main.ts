@@ -16,6 +16,8 @@ import {
 import { registerTextNewTopicShortcut } from './textContextShortcut'
 import { SettingsService } from './settingsService'
 import { VISUAL_ASK_CHANNEL, VISUAL_EVENT_CHANNEL } from '../src/visualIpc'
+import { CompactWindowController, handleCompactModeSet } from './compactWindow'
+import { compactShortcutLog, registerCompactShortcut, sendCompactModeShortcut } from './compactShortcut'
 
 let mainWindow: BrowserWindow | null = null
 let speechKit: SpeechKitStream | null = null
@@ -25,7 +27,12 @@ let visualShortcut: VisualShortcutRegistration | null = null
 let visualVoiceFollowUpShortcut: VisualShortcutRegistration | null = null
 let textNewTopicShortcut: VisualShortcutRegistration | null = null
 let stealthShortcut: VisualShortcutRegistration | null = null
+let compactShortcut: VisualShortcutRegistration | null = null
 let stealthActive = false
+let compactWindow = new CompactWindowController({
+  compactWidth: config.ui.compactWindowWidth,
+  compactHeight: config.ui.compactWindowHeight
+})
 
 function toggleStealth() {
   if (!mainWindow) return
@@ -39,6 +46,7 @@ function installVisualShortcut() {
   visualVoiceFollowUpShortcut?.dispose()
   textNewTopicShortcut?.dispose()
   stealthShortcut?.dispose()
+  compactShortcut?.dispose()
   visualShortcut = registerVisualShortcut(
     globalShortcut,
     config.vision.shortcut,
@@ -62,9 +70,25 @@ function installVisualShortcut() {
     config.stealthShortcut,
     () => toggleStealth()
   )
+  compactShortcut = registerCompactShortcut(
+    globalShortcut,
+    config.compactShortcut,
+    config.compactShortcutFallback,
+    () => {
+      console.info('[EchoDeck][Compact] global shortcut triggered')
+      sendCompactModeShortcut(mainWindow?.webContents)
+    }
+  )
+  const compactDiagnostic = compactShortcutLog(compactShortcut.diagnostic)
+  if (compactShortcut.diagnostic.registeredShortcut) console.info('[EchoDeck][Compact] global shortcut registration', compactDiagnostic)
+  else console.warn('[EchoDeck][Compact] global shortcut unavailable', compactDiagnostic)
 }
 
 function createWindow() {
+  compactWindow = new CompactWindowController({
+    compactWidth: config.ui.compactWindowWidth,
+    compactHeight: config.ui.compactWindowHeight
+  })
   mainWindow = new BrowserWindow({
     width: 1480,
     height: 920,
@@ -103,6 +127,7 @@ function createWindow() {
     visualVoiceFollowUpShortcut?.dispose()
     textNewTopicShortcut?.dispose()
     stealthShortcut?.dispose()
+    compactShortcut?.dispose()
     speechKit = null
     answers = null
     visualAnswer = null
@@ -110,6 +135,7 @@ function createWindow() {
     visualVoiceFollowUpShortcut = null
     textNewTopicShortcut = null
     stealthShortcut = null
+    compactShortcut = null
     mainWindow = null
   })
 }
@@ -120,7 +146,7 @@ app.whenReady().then(() => {
     callback(permission === 'media')
   })
 
-  ipcMain.handle('app:get-config', () => safeConfig(visualShortcut?.diagnostic, visualVoiceFollowUpShortcut?.diagnostic, textNewTopicShortcut?.diagnostic))
+  ipcMain.handle('app:get-config', () => safeConfig(visualShortcut?.diagnostic, visualVoiceFollowUpShortcut?.diagnostic, textNewTopicShortcut?.diagnostic, compactShortcut?.diagnostic))
   ipcMain.handle('settings:get', () => settings.snapshot())
   ipcMain.handle('settings:save', (_event, values) => settings.save(values))
   ipcMain.handle('settings:reveal-secret', (_event, key: string) => settings.revealSecret(key))
@@ -153,6 +179,9 @@ app.whenReady().then(() => {
   ipcMain.handle('stt:stop', () => speechKit?.stop())
   ipcMain.handle('clipboard:write', (_event, text: string) => {
     clipboard.writeText(text)
+  })
+  ipcMain.handle('compact-mode:set', (_event, active: boolean) => {
+    return handleCompactModeSet(compactWindow, mainWindow, active)
   })
   ipcMain.handle('answers:ask', async (_event, request: AskRequest) => {
     try {
@@ -216,10 +245,12 @@ app.on('before-quit', () => {
   visualVoiceFollowUpShortcut?.dispose()
   textNewTopicShortcut?.dispose()
   stealthShortcut?.dispose()
+  compactShortcut?.dispose()
   visualShortcut = null
   visualVoiceFollowUpShortcut = null
   textNewTopicShortcut = null
   stealthShortcut = null
+  compactShortcut = null
 })
 
 process.on('uncaughtException', (error) => {

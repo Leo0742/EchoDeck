@@ -72,6 +72,9 @@ export function createDemoApi(): EchoDeckApi {
     textContext: textContextConfig,
     vision: demoVisualConfig,
     ui: buildUiPreferences({}),
+    compactShortcut: 'CommandOrControl+Shift+C',
+    compactShortcutFallback: 'CommandOrControl+Option+C',
+    compactShortcutDiagnostic: { configuredShortcut: 'CommandOrControl+Shift+C', registeredShortcut: '', fallbackUsed: false },
     stealthShortcut: 'CommandOrControl+Shift+D',
     missing: []
   }
@@ -92,6 +95,8 @@ export function createDemoApi(): EchoDeckApi {
     },
     sendAudio: () => undefined,
     copyText: async (text) => navigator.clipboard.writeText(text),
+    setCompactMode: async () => ({ ok: true }),
+    onCompactModeShortcut: () => () => undefined,
     ask: async (request) => {
       const question = (request.questionText || request.text).trim()
       const timestamp = new Date().toISOString()

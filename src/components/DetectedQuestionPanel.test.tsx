@@ -79,4 +79,17 @@ describe('Detected Question Card', () => {
     expect(html).not.toContain('imageDataUrl')
     expect(html).not.toContain('601 / 20000 chars')
   })
+
+  it('shows a concise rejection message and reason without cluttering the detected-question area', () => {
+    const html = renderToStaticMarkup(<DetectedQuestionPanel
+      {...base}
+      detection={null}
+      detailsDefault
+      autoStatus={{ phase: 'waiting-clearer', message: 'Ignored household command.', reason: 'rejected-household-command' }}
+    />)
+    expect(html).toContain('Ignored household command.')
+    expect(html).toContain('Detection reason')
+    expect(html).toContain('rejected-household-command')
+    expect(html).not.toContain('Detected question</span>')
+  })
 })

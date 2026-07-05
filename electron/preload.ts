@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { AnswerEvent, AskRequest, EchoDeckApi, SafeConfig, SettingValue, SttEvent, TextContextEvent, VisualAnswerEvent, VisualAnswerRequest, VisualFollowUpRequest } from '../src/types'
 import { VISUAL_ASK_CHANNEL, VISUAL_EVENT_CHANNEL, VISUAL_SHORTCUT_CHANNEL } from '../src/visualIpc'
+import { COMPACT_SHORTCUT_CHANNEL } from './compactShortcut'
 
 const api: EchoDeckApi = {
   getConfig: () => ipcRenderer.invoke('app:get-config') as Promise<SafeConfig>,
@@ -13,6 +14,12 @@ const api: EchoDeckApi = {
   stopTranscription: () => ipcRenderer.invoke('stt:stop'),
   sendAudio: (pcm) => ipcRenderer.send('stt:audio', pcm),
   copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
+  setCompactMode: (active) => ipcRenderer.invoke('compact-mode:set', active),
+  onCompactModeShortcut: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on(COMPACT_SHORTCUT_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(COMPACT_SHORTCUT_CHANNEL, listener)
+  },
   ask: (request: AskRequest) => ipcRenderer.invoke('answers:ask', request),
   getTextContext: () => ipcRenderer.invoke('text-context:get'),
   newTextTopic: () => ipcRenderer.invoke('text-context:new-topic'),

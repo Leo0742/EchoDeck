@@ -89,12 +89,20 @@ export const settingsGroups: SettingsGroup[] = [
       field('VISION_GLOBAL_SHORTCUT', 'Ask Screen', 'text', 'CommandOrControl+Shift+S'),
       field('VISION_GLOBAL_SHORTCUT_FALLBACK', 'Ask Screen fallback', 'text', 'CommandOrControl+Option+S'),
       field('VISION_VOICE_FOLLOWUP_SHORTCUT', 'Visual voice follow-up', 'text', 'CommandOrControl+Shift+V'),
+      field('COMPACT_GLOBAL_SHORTCUT', 'Compact Mode', 'text', 'CommandOrControl+Shift+C'),
+      field('COMPACT_GLOBAL_SHORTCUT_FALLBACK', 'Compact Mode fallback', 'text', 'CommandOrControl+Option+C'),
       field('STEALTH_SHORTCUT', 'Stealth mode', 'text', 'CommandOrControl+Shift+D')
     ]
   },
   {
     id: 'ui', label: 'UI Preferences', description: 'Density, visibility, and readable type sizing.', fields: [
-      field('UI_COMPACT_MODE', 'Compact mode', 'boolean', true),
+      field('COMPACT_MODE_ENABLED_DEFAULT', 'Start in Compact Mode', 'boolean', false, 'Opens the visible compact workspace after launch.'),
+      field('COMPACT_WINDOW_WIDTH', 'Compact window width', 'number', 1000, 'Applied the next time EchoDeck starts.', { min: 720, max: 2560 }),
+      field('COMPACT_WINDOW_HEIGHT', 'Compact window height', 'number', 560, 'Applied the next time EchoDeck starts.', { min: 420, max: 1600 }),
+      field('COMPACT_SHOW_VISUAL_THUMBNAIL', 'Show visual thumbnail', 'boolean', true),
+      field('COMPACT_FONT_SIZE', 'Compact answer font size', 'number', 14, '', { min: 12, max: 22 }),
+      field('UI_SHOW_COMPACT_BUTTON', 'Show Compact toolbar button', 'boolean', true, 'The shortcut and More menu remain available when hidden.'),
+      field('UI_COMPACT_MODE', 'Dense full UI spacing', 'boolean', true, 'Legacy density preference for the full workspace.'),
       field('UI_EXPANDED_VISUAL_DEFAULT', 'Expand Visual by default', 'boolean', false),
       field('UI_SHOW_TRANSCRIPT_DEFAULT', 'Show transcript by default', 'boolean', true),
       field('UI_SHOW_BENCHMARK_BUTTON', 'Show Benchmark in toolbar', 'boolean', false),

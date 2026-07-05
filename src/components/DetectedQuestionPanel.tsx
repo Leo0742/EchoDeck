@@ -38,6 +38,8 @@ export function DetectedQuestionPanel({
   const waitingTitle = autoStatus?.phase === 'listening' ? 'Listening for interviewer question…' : 'Waiting for interviewer question…'
   const waitingSubtext = !autoAnswerEnabled
     ? 'Auto Answer is off. Press H to ask last 15s.'
+    : autoStatus?.phase === 'waiting-clearer' || autoStatus?.phase === 'waiting-final'
+      ? autoStatus.message
     : autoStatus?.phase === 'listening'
       ? 'Listening now. Press H to ask the last 15s manually.'
       : 'Start listening or press H to ask last 15s.'
@@ -78,6 +80,7 @@ export function DetectedQuestionPanel({
           <div><dt>Request</dt><dd>{requestStartedAt ? formatClock(requestStartedAt) : '—'}</dd></div>
           <div><dt>Text context</dt><dd>{textContextConfig.enabled ? `${textContext.turnCount} / ${textContextConfig.maxTurns} turns · ${textContext.charCount} / ${textContextConfig.maxChars} chars` : 'OFF'}</dd></div>
           <div><dt>Topic</dt><dd>{topic}</dd></div>
+          {detection?.reason || autoStatus?.reason ? <div><dt>Detection reason</dt><dd>{detection?.reason || autoStatus?.reason}</dd></div> : null}
           {detection?.rawSttSnippet ? <div className="question-card-raw"><dt>Raw snippet</dt><dd>{detection.rawSttSnippet}</dd></div> : null}
         </dl>
         {textContextConfig.debugEnabled && showContextDebug ? <details className="question-card-context-debug"><summary>Show safe text context</summary><pre>{textContext.compactContext || 'No text context yet.'}</pre></details> : null}

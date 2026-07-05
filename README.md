@@ -51,6 +51,8 @@ EchoDeck also includes a dedicated **Settings** screen. It edits the same develo
 
 The default live workspace keeps the main answer surface visible at all times: YandexGPT 5.1 Pro, YandexGPT Lite, Polza Qwen3 Max, and a compact Polza GPT-4o Vision column. Visual Answer stays beside the text models instead of replacing them. The transcript starts as a thin strip, the screenshot preview is compact, and Visual debug/payload details are absent unless explicitly enabled. Copy transcript, Clear transcript, Benchmark, context details, and **Reset layout** live under **More**.
 
+Click Compact on the toolbar or press Cmd+Shift+C. On Windows and Linux, use Ctrl+Shift+C. Compact Mode is also available under **More**; `UI_SHOW_COMPACT_BUTTON=false` hides only the physical toolbar button. If the primary global shortcut is unavailable, EchoDeck tries Cmd+Option+C on macOS (Ctrl+Alt+C elsewhere) and displays the active fallback in the toolbar.
+
 Drag the separators between the four columns to resize them. EchoDeck stores the widths locally when `UI_REMEMBER_LAYOUT=true`; **More → Reset layout** or **Settings → Reset layout** restores the default `1fr / 1fr / 1fr / .9fr` proportions. Columns stop shrinking at a readable minimum and the workspace scrolls horizontally in a narrow window.
 
 Saved splitter sizes are restored as proportions, not fixed pixels. This lets the same preferred layout expand across fullscreen and ultra-wide displays without leaving an unused band on the right. The answer workspace consumes all height between the compact transcript strip and the fixed bottom Ask field; long text and Visual answers scroll inside their own columns.

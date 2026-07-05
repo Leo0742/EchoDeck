@@ -12,13 +12,14 @@ import { QuestionBar } from './components/QuestionBar'
 import { Toolbar } from './components/Toolbar'
 import { SettingsView } from './components/SettingsView'
 import { ResizableLiveWorkspace } from './components/ResizableLiveWorkspace'
+import { CompactWorkspace } from './components/CompactWorkspace'
 import { shouldHandleAnswerHotkey } from './hotkeys'
 import { detectQuestion } from './questionDetector'
 import { fullTranscript, promotePartial, rollingTranscript, upsertSegment } from './transcript'
 import { buildVisualConfig } from './visualConfig'
 import { buildTextContextConfig } from './textContextConfig'
 import { beginVisualAnswerRequest, beginVisualFollowUpRequest, initialVisualAnswerState, reduceVisualAnswerEvent } from './visualState'
-import { matchesVisualShortcut, subscribeToVisualAskScreenShortcut, subscribeToVisualVoiceFollowUpShortcut } from './visualShortcut'
+import { matchesVisualShortcut, subscribeToCompactModeShortcut, subscribeToVisualAskScreenShortcut, subscribeToVisualVoiceFollowUpShortcut } from './visualShortcut'
 import { selectVoiceVisualFollowUp } from './voiceVisualFollowUp'
 import { VISUAL_CAPTURE_RESPONSE_TIMEOUT_MESSAGE, VISUAL_CAPTURE_RESPONSE_TIMEOUT_MS, shouldShowVisualResponseTimeout } from './visualAskLifecycle'
 import type { AnswerModel, AppStatus, AskRequest, AskSource, PartialTranscript, QuestionDetection, SafeConfig, SentContext, TextContextSnapshot, TranscriptSegment, VisualAskSource } from './types'
@@ -51,15 +52,20 @@ export function App() {
     textContext: buildTextContextConfig({}),
     vision: buildVisualConfig({}),
     ui: {
-      compactMode: true, expandedVisualDefault: false, showTranscriptDefault: true,
+      compactMode: true, compactModeEnabledDefault: false, compactWindowWidth: 1000, compactWindowHeight: 560,
+      compactShowVisualThumbnail: true, compactFontSize: 14, showCompactButton: true, expandedVisualDefault: false, showTranscriptDefault: true,
       showBenchmarkButton: false, answerFontSize: 15, transcriptFontSize: 13, darkMode: true,
       transcriptDefaultExpanded: false, visualPreviewDefaultExpanded: false, showVisualDebugPanel: false, rememberLayout: true,
       questionCardDetailsDefault: false, showTextContextInline: false
     },
+    compactShortcut: 'CommandOrControl+Shift+C',
+    compactShortcutFallback: 'CommandOrControl+Option+C',
+    compactShortcutDiagnostic: { configuredShortcut: 'CommandOrControl+Shift+C', registeredShortcut: '', fallbackUsed: false },
     stealthShortcut: 'CommandOrControl+Shift+D',
     missing: []
   })
   const [view, setView] = useState<'live' | 'settings'>('live')
+  const [compactMode, setCompactMode] = useState(false)
   const [showContextDetails, setShowContextDetails] = useState(false)
   const [layoutResetNonce, setLayoutResetNonce] = useState(0)
   const [autoAnswerEnabled, setAutoAnswerEnabled] = useState(true)
@@ -84,6 +90,9 @@ export function App() {
   const answersRef = useRef(answers)
   const currentQuestionRef = useRef<QuestionDetection | null>(null)
   const visualAnswerRef = useRef(visualAnswer)
+  const textContextRef = useRef(textContext)
+  const compactModeRef = useRef(compactMode)
+  const compactTogglePendingRef = useRef(false)
   const autoGateRef = useRef(new AutoAnswerGate({ cooldownMs: 6000 }))
   const autoDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const visualResponseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -94,6 +103,8 @@ export function App() {
   useEffect(() => { answersRef.current = answers }, [answers])
   useEffect(() => { currentQuestionRef.current = currentQuestion }, [currentQuestion])
   useEffect(() => { visualAnswerRef.current = visualAnswer }, [visualAnswer])
+  useEffect(() => { textContextRef.current = textContext }, [textContext])
+  useEffect(() => { compactModeRef.current = compactMode }, [compactMode])
   useEffect(() => { autoGateRef.current = new AutoAnswerGate({ cooldownMs: config.autoAnswerCooldownMs }) }, [config.autoAnswerCooldownMs])
   useEffect(() => {
     const values = Object.values(answers)
@@ -164,12 +175,20 @@ export function App() {
       setNotice('Electron bridge unavailable. Run this app with npm run dev.')
       return
     }
-    void Promise.all([api.getConfig(), api.getTextContext()]).then(([nextConfig, nextTextContext]) => {
+    void Promise.all([api.getConfig(), api.getTextContext()]).then(async ([nextConfig, nextTextContext]) => {
       setConfig(nextConfig)
       setTextContext(nextTextContext)
       setAutoAnswerEnabled(nextConfig.autoAnswer)
       setAutoFeedback(nextConfig.autoAnswer ? autoAnswerReadyStatus(false) : { phase: 'off', message: 'Auto Answer is OFF. Use Ask now to send recent speech manually.' })
       setAnswers(emptyAnswers(modelsForMode(nextConfig.answerModels, false)))
+      if (nextConfig.ui.compactModeEnabledDefault) {
+        const result = await api.setCompactMode(true)
+        if (result.ok) {
+          compactModeRef.current = true
+          setCompactMode(true)
+        }
+        else setNotice(result.error ?? 'Could not enter Compact Mode.')
+      }
     })
     const offStt = api.onSttEvent((event) => {
       if (event.type === 'status') {
@@ -256,14 +275,17 @@ export function App() {
       segments: segmentsRef.current,
       partial,
       contextSeconds: config.autoAnswerContextSeconds,
-      minChars: config.autoAnswerMinChars
+      minChars: config.autoAnswerMinChars,
+      hasTextContext: textContextRef.current.turnCount > 0,
+      hasVisualContext: visualAnswerRef.current.hasScreenshot || visualAnswerRef.current.turns.length > 0
     })
     setAutoFeedback(autoAnswerStatusForDetection({
       autoEnabled: autoAnswerEnabled,
       detected: detection.detected,
       source: 'partial',
       text: partial.text,
-      minChars: config.autoAnswerMinChars
+      minChars: config.autoAnswerMinChars,
+      reason: detection.reason
     }))
     if (!detection.detected) return
     setCurrentQuestion(detection)
@@ -278,7 +300,9 @@ export function App() {
         segments: segmentsRef.current,
         partial: latestPartial,
         contextSeconds: config.autoAnswerContextSeconds,
-        minChars: config.autoAnswerMinChars
+        minChars: config.autoAnswerMinChars,
+        hasTextContext: textContextRef.current.turnCount > 0,
+        hasVisualContext: visualAnswerRef.current.hasScreenshot || visualAnswerRef.current.turns.length > 0
       })
       if (latestDetection.detected) {
         setCurrentQuestion(latestDetection)
@@ -303,14 +327,17 @@ export function App() {
       segments,
       partial: partialRef.current,
       contextSeconds: config.autoAnswerContextSeconds,
-      minChars: config.autoAnswerMinChars
+      minChars: config.autoAnswerMinChars,
+      hasTextContext: textContextRef.current.turnCount > 0,
+      hasVisualContext: visualAnswerRef.current.hasScreenshot || visualAnswerRef.current.turns.length > 0
     })
     setAutoFeedback(autoAnswerStatusForDetection({
       autoEnabled: autoAnswerEnabled,
       detected: detection.detected,
       source: 'final',
       text: latest.text,
-      minChars: config.autoAnswerMinChars
+      minChars: config.autoAnswerMinChars,
+      reason: detection.reason
     }))
     if (!detection.detected) {
       setCurrentQuestion(null)
@@ -538,9 +565,62 @@ export function App() {
     void api.toggleStealth().then(setStealthActive)
   }, [])
 
+  const toggleCompactMode = useCallback(async () => {
+    if (compactTogglePendingRef.current) return
+    compactTogglePendingRef.current = true
+    const next = !compactModeRef.current
+    try {
+      if (api) {
+        const result = await api.setCompactMode(next)
+        if (!result.ok) {
+          setNotice(result.error ?? `Could not ${next ? 'enter' : 'exit'} Compact Mode.`)
+          return
+        }
+      }
+      compactModeRef.current = next
+      setCompactMode(next)
+    } finally {
+      compactTogglePendingRef.current = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!api) return
+    return subscribeToCompactModeShortcut(api, () => { void toggleCompactMode() })
+  }, [toggleCompactMode])
+
+  useEffect(() => {
+    if (config.compactShortcutDiagnostic?.registeredShortcut) return
+    const onCompactShortcut = (event: KeyboardEvent) => {
+      if (!matchesVisualShortcut(event, config.compactShortcut)) return
+      event.preventDefault()
+      void toggleCompactMode()
+    }
+    window.addEventListener('keydown', onCompactShortcut)
+    return () => window.removeEventListener('keydown', onCompactShortcut)
+  }, [config.compactShortcut, config.compactShortcutDiagnostic?.registeredShortcut, toggleCompactMode])
+
   const busy = Object.values(answers).some((answer) => answer.status === 'loading' || answer.status === 'streaming')
   const visualBusy = visualAnswer.status === 'capturing' || visualAnswer.status === 'sending' || visualAnswer.status === 'streaming'
   const hasTranscript = segments.length > 0 || Boolean(partial?.text.trim())
+
+  if (compactMode) return <div className={config.ui.darkMode ? '' : 'light-mode'}><CompactWorkspace
+    models={config.answerModels}
+    answers={answers}
+    visualConfig={config.vision}
+    visualState={visualAnswer}
+    appStatus={status}
+    fontSize={config.ui.compactFontSize}
+    showVisualThumbnail={config.ui.compactShowVisualThumbnail}
+    shortcut={config.compactShortcutDiagnostic?.registeredShortcut || config.compactShortcut}
+    onExit={() => void toggleCompactMode()}
+    onStart={() => void start()}
+    onStop={() => void stop()}
+    onNewTopic={() => void newTopic()}
+    onAskScreen={askScreenFromButton}
+    onVoiceVisualFollowUp={() => void askVisualVoiceFollowUp()}
+    onCopy={(text, label) => void copy(text, label)}
+  /></div>
 
   if (view === 'settings') return <div className={config.ui.darkMode ? '' : 'light-mode'}><SettingsView api={api} onClose={() => setView('live')} /></div>
 
@@ -600,6 +680,11 @@ export function App() {
         stealthActive={stealthActive}
         onToggleStealth={toggleStealth}
         stealthShortcut={config.stealthShortcut}
+        onToggleCompact={() => void toggleCompactMode()}
+        compactActive={compactMode}
+        compactShortcut={config.compactShortcut}
+        compactShortcutDiagnostic={config.compactShortcutDiagnostic}
+        showCompactButton={config.ui.showCompactButton}
       />
 
       <div className="status-stack">

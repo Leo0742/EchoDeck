@@ -1,6 +1,6 @@
-import { Bot, CircleStop, Copy, Eye, EyeOff, FilePlus2, Gauge, Menu, Mic, ScanSearch, Settings2, Sparkles, Trash2 } from 'lucide-react'
-import type { AppStatus, TextContextSafeConfig, VisualSafeConfig } from '../types'
-import { formatVisualShortcut } from '../visualShortcut'
+import { Bot, CircleStop, Copy, Eye, EyeOff, FilePlus2, Gauge, Menu, Mic, Minimize2, ScanSearch, Settings2, Sparkles, Trash2 } from 'lucide-react'
+import type { AppStatus, TextContextSafeConfig, VisualSafeConfig, VisualShortcutDiagnostic } from '../types'
+import { formatShortcutBadge, formatVisualShortcut } from '../visualShortcut'
 
 interface ToolbarProps {
   status: AppStatus
@@ -32,6 +32,11 @@ interface ToolbarProps {
   stealthActive?: boolean
   onToggleStealth?: () => void
   stealthShortcut?: string
+  onToggleCompact?: () => void
+  compactActive?: boolean
+  compactShortcut?: string
+  compactShortcutDiagnostic?: VisualShortcutDiagnostic
+  showCompactButton?: boolean
 }
 
 const labels: Record<AppStatus, string> = {
@@ -42,6 +47,12 @@ export function Toolbar(props: ToolbarProps) {
   const shortcutDiagnostic = props.visualShortcut.shortcutDiagnostic
   const shortcutUnavailable = shortcutDiagnostic?.registeredShortcut === ''
   const activeShortcut = shortcutDiagnostic?.registeredShortcut || props.visualShortcut.shortcut
+  const compactShortcut = props.compactShortcutDiagnostic?.registeredShortcut || props.compactShortcut || 'CommandOrControl+Shift+C'
+  const compactShortcutWarning = props.compactShortcutDiagnostic?.fallbackUsed
+    ? `Primary Compact shortcut unavailable; using ${formatShortcutBadge(compactShortcut)}.`
+    : props.compactShortcutDiagnostic?.registeredShortcut === ''
+      ? 'Global Compact shortcut unavailable.'
+      : ''
   return (
     <header className="toolbar">
       <div className="toolbar-actions">
@@ -67,6 +78,10 @@ export function Toolbar(props: ToolbarProps) {
         <button className={`button ${props.autoAnswerEnabled ? 'button-live' : ''}`} onClick={props.onToggleAutoAnswer} title="Automatically answers detected interview questions.">
           <Bot size={15} /> Auto {props.autoAnswerEnabled ? 'ON' : 'OFF'}
         </button>
+        {props.showCompactButton !== false && props.onToggleCompact ? <button className={`button button-compact${props.compactActive ? ' active' : ''}`} onClick={props.onToggleCompact} title="Switch between the full and compact answer workspaces">
+          <Minimize2 size={15} /> {props.compactActive ? 'Compact ON' : 'Compact OFF'} <kbd>{formatShortcutBadge(compactShortcut)}</kbd>
+        </button> : null}
+        {compactShortcutWarning ? <span className="shortcut-warning compact-shortcut-warning" title={props.compactShortcutDiagnostic?.registrationError}>{compactShortcutWarning}</span> : null}
         {props.showBenchmarkButton ? <button
           className={`button ${props.benchmarkMode ? 'button-benchmark' : ''}`}
           onClick={props.onToggleBenchmark}
@@ -89,6 +104,7 @@ export function Toolbar(props: ToolbarProps) {
         <details className="more-menu">
           <summary className="button"><Menu size={15} /> More</summary>
           <div className="more-menu-popover">
+            {props.onToggleCompact ? <button onClick={props.onToggleCompact}><Minimize2 size={14} /> {props.compactActive ? 'Full View' : 'Compact OFF'} <kbd>{formatShortcutBadge(compactShortcut)}</kbd></button> : null}
             <button onClick={props.onCopy}><Copy size={14} /> Copy transcript</button>
             <button onClick={props.onClear}><Trash2 size={14} /> Clear transcript</button>
             <button onClick={props.onToggleBenchmark} disabled={props.benchmarkDisabled}><Gauge size={14} /> Benchmark {props.benchmarkMode ? 'ON' : 'OFF'}</button>

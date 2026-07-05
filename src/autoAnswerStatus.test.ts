@@ -19,6 +19,21 @@ describe('Auto Answer UI status', () => {
     expect(autoAnswerStatusForDetection({ autoEnabled: false, detected: false, source: 'final', text: '', minChars: 20 }).message).toContain('Auto Answer is OFF')
   })
 
+  it('surfaces a concise detector rejection reason', () => {
+    expect(autoAnswerStatusForDetection({
+      autoEnabled: true,
+      detected: false,
+      source: 'final',
+      text: 'громче',
+      minChars: 20,
+      reason: 'rejected-filler-noise'
+    })).toEqual({
+      phase: 'waiting-clearer',
+      message: 'Ignored filler or conversational noise.',
+      reason: 'rejected-filler-noise'
+    })
+  })
+
   it('sends a clear final interview question automatically', () => {
     const detection = detectQuestion({ source: 'final', text: 'Объясни разницу между REST API и GraphQL.', minChars: 20 })
     expect(detection.detected).toBe(true)

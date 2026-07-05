@@ -5,14 +5,16 @@ const RU_TRIGGERS = [
   'можете ли', 'в чем разница', 'в чём разница', 'чем отличается', 'какой у вас опыт',
   'с какими технологиями', 'что будете проверять', 'почему мы должны', 'представьте что',
   'что вы будете делать', 'как бы вы', 'зачем нужен', 'для чего нужен', 'что такое',
-  'чем вы занимались', 'объясни', 'расскажи'
+  'чем вы занимались', 'объясни', 'расскажи', 'опиши', 'назови', 'приведи пример',
+  'реши', 'плюсы и минусы', 'что дальше', 'что означает', 'что отвечает'
 ]
 
 const EN_TRIGGERS = [
   'what', 'why', 'how', 'can you', 'could you', 'do you', 'have you', 'explain',
   'tell me', 'describe', 'difference between', 'what is the difference', 'how would you',
   'why should we', 'what would you check', 'do you have experience', 'have you worked with',
-  'what is', 'why do'
+  'what is', 'why do', 'compare', 'give examples', 'pros and cons', 'solve this',
+  'what is shown', 'explain the slide'
 ]
 
 const STRONG_RU_PATTERNS = [
@@ -20,13 +22,15 @@ const STRONG_RU_PATTERNS = [
   'имеете ли вы опыт', 'работали ли вы', 'можете ли вы', 'объясните', 'в чем разница',
   'в чём разница', 'чем отличается', 'представьте что', 'представьте', 'что будете проверять',
   'что вы будете делать', 'почему мы должны', 'почему нам стоит', 'последний вопрос',
-  'следующий вопрос', 'практический вопрос', 'практически вопрос', 'коммерческого опыта'
+  'следующий вопрос', 'практический вопрос', 'практически вопрос', 'коммерческого опыта',
+  'расскажи', 'объясни', 'опиши', 'назови', 'приведи пример', 'реши это', 'можешь решить'
 ]
 
 const STRONG_EN_PATTERNS = [
   'can you explain', 'explain the difference', 'what is the difference', 'do you have experience',
   'have you worked with', 'what would you check', 'how would you', 'why should we',
-  'tell me about', 'describe', 'you explain the difference', 'explain the difference between'
+  'tell me about', 'describe', 'you explain the difference', 'explain the difference between',
+  'compare', 'give examples', 'solve this', 'explain the slide'
 ]
 
 const NOISY_PATTERNS = [
@@ -49,7 +53,68 @@ const STARTER_PATTERNS = [
   'последний вопрос', 'следующий вопрос', 'практический вопрос', 'практически вопрос',
   'can you explain', 'you explain the difference', 'explain the difference',
   'what is the difference', 'do you have experience', 'have you worked with',
-  'what would you check', 'how would you', 'why should we', 'tell me about', 'describe'
+  'what would you check', 'how would you', 'why should we', 'tell me about', 'describe',
+  'расскажи', 'объясни', 'опиши', 'назови', 'приведи пример', 'реши', 'можешь решить',
+  'compare', 'give examples', 'solve this', 'explain the slide'
+]
+
+const FILLER_OR_NOISE = new Set([
+  'спасибо', 'окей', 'ок', 'да', 'нет', 'угу', 'ага', 'эм', 'мм', 'м', 'ну',
+  'thanks', 'thank you', 'okay', 'ok', 'yes', 'no', 'yeah', 'uh', 'um',
+  'громче', 'тише', 'музыка'
+])
+
+const FOLLOW_UP_PATTERNS = [
+  /^(?:а\s+)?почему$/u,
+  /^(?:а\s+)?зачем$/u,
+  /^(?:а\s+)?как именно$/u,
+  /^подробнее$/u,
+  /^(?:а\s+)?плюсы и минусы$/u,
+  /^назови примеры$/u,
+  /^что дальше$/u,
+  /^и что с этим делать$/u,
+  /^(?:а\s+)?в ч[её]м проблема$/u,
+  /^and why$/u,
+  /^give examples$/u,
+  /^can you explain more$/u,
+  /^what about (?:the )?pros and cons$/u
+]
+
+const DIRECT_QUESTION_PATTERNS = [
+  /^(?:а\s+)?(?:что|кто|где|когда|почему|зачем|как|какой|какая|какие|чем|в чем|в чём)(?:\s|$)/u,
+  /^(?:what|who|where|when|why|how|which|can|could|would|do|does|is|are)\b/u,
+  /(?:^|\s)(?:что такое|чем отличается|в чем разница|в чём разница)(?:\s|$)/u,
+  /(?:^|\s)что (?:вы )?будете (?:делать|проверять)(?:\s|$)/u,
+  /\b(?:what is|difference between|pros and cons)\b/u
+]
+
+const IMPERATIVE_PATTERNS = [
+  /(?:^|\s)(?:расскажи|расскажите|объясни|объясните|опиши|опишите|назови|назовите|приведи|приведите|сравни|сравните|реши|решите|покажи|покажите|представьте)(?=\s|$)/u,
+  /(?:^|\s)можешь решить(?:\s|$)/u,
+  /\b(?:explain|describe|compare|solve|show|give examples|tell me)\b/u
+]
+
+const TECHNICAL_TOPIC_PATTERNS = [
+  /\b(?:api|rest|graphql|python|typescript|javascript|java|docker|kubernetes|sql|nosql|postgresql|database|backend|frontend|server|cache|redis|kafka|microservice|http|tcp|git|linux|cloud|algorithm|architecture)\b/u,
+  /(?:^|\s)(?:апи|пайтон|питон|пайтона|питона|тайпскрипт|джаваскрипт|джава|докер|кубернетес|база данных|базы данных|сервер|кэш|микросервис|алгоритм|архитектур[а-яё]*)(?=\s|$)/u
+]
+
+const VISUAL_TOPIC_PATTERNS = [
+  /(?:^|\s)(?:диаграмм|схем|слайд|изображени|картин|задани|элемент)[а-яё]*(?=\s|$)/u,
+  /\b(?:diagram|chart|slide|image|screenshot|task|element)\b/u
+]
+
+const VISUAL_DEICTIC_PATTERNS = [
+  /^(?:объясни|опиши|реши) (?:это|тут|здесь)$/u,
+  /^(?:что тут показано|какой правильный ответ)$/u,
+  /^(?:explain|describe|solve) (?:this|it)$/u,
+  /^(?:what is shown here|what does this mean)$/u
+]
+
+const HOUSEHOLD_NOISE_PATTERNS = [
+  /(?:^|\s)(?:запекаем|готовим|жарим|варим)(?:\s|$).{0,30}(?:^|\s)(?:духовк|сковород|кастрюл)[а-яё]*(?=\s|$)/u,
+  /(?:^|\s)(?:алиса|сири|маруся)(?:\s|$).{0,36}(?:^|\s)(?:включи|выключи|поставь|позвони)(?:\s|$)/u,
+  /(?:^|\s)(?:включи|выключи)(?:\s|$).{0,24}(?:^|\s)музык[а-яё]*(?=\s|$)/u
 ]
 
 const HOUSEHOLD_ASSISTANT_PATTERNS = [
@@ -57,9 +122,9 @@ const HOUSEHOLD_ASSISTANT_PATTERNS = [
   /\b(?:set|start|cancel|stop) .{0,24}\b(?:timer|alarm)\b/u,
   /\b(?:play|pause|stop) .{0,30}\b(?:music|song|podcast)\b/u,
   /\b(?:call|text|message|remind)\b/u,
-  /\b(?:включи|выключи) .{0,30}\b(?:свет|лампу|музыку)\b/u,
-  /\b(?:поставь|запусти|останови|отмени) .{0,24}\b(?:таймер|будильник)\b/u,
-  /\b(?:позвони|напомни|отправь сообщение)\b/u
+  /(?:^|\s)(?:включи|выключи) .{0,30}(?:свет|лампу|музыку)(?=\s|$)/u,
+  /(?:^|\s)(?:поставь|запусти|останови|отмени) .{0,24}(?:таймер|будильник)(?=\s|$)/u,
+  /(?:^|\s)(?:позвони|напомни|отправь сообщение)(?=\s|$)/u
 ]
 
 export interface QuestionCandidate {
@@ -78,6 +143,8 @@ export interface DetectQuestionInput {
   contextSeconds?: number
   minChars?: number
   now?: number
+  hasTextContext?: boolean
+  hasVisualContext?: boolean
 }
 
 export function normalizeObviousSttArtifacts(text: string) {
@@ -164,6 +231,97 @@ function isCandidateAnswerLike(lower: string) {
 function isHouseholdAssistantCommand(text: string) {
   const normalized = normalizeForComparison(text)
   return HOUSEHOLD_ASSISTANT_PATTERNS.some((pattern) => pattern.test(normalized))
+    || HOUSEHOLD_NOISE_PATTERNS.some((pattern) => pattern.test(normalized))
+}
+
+interface PromptClassification {
+  detected: boolean
+  confidence: number
+  reason: string
+}
+
+const MEANINGLESS_WORDS = new Set([
+  'а', 'и', 'но', 'или', 'же', 'ну', 'вот', 'это', 'этот', 'эта', 'the', 'a', 'an', 'and', 'or', 'but', 'please'
+])
+
+function meaningfulWordCount(text: string) {
+  return normalizeForComparison(text)
+    .split(' ')
+    .filter((word) => word.length > 1 && !MEANINGLESS_WORDS.has(word))
+    .length
+}
+
+function isRepeatedFiller(text: string) {
+  const words = normalizeForComparison(text).split(' ').filter(Boolean)
+  return words.length > 0 && words.length <= 3 && new Set(words).size === 1 && FILLER_OR_NOISE.has(words[0])
+}
+
+function matchesAny(text: string, patterns: RegExp[]) {
+  return patterns.some((pattern) => pattern.test(text))
+}
+
+export function classifyInterviewPrompt(text: string, options: {
+  source: QuestionSource
+  hasTextContext?: boolean
+  hasVisualContext?: boolean
+}): PromptClassification {
+  const normalized = normalizeForComparison(text)
+  const wordCount = meaningfulWordCount(normalized)
+  const hasContext = Boolean(options.hasTextContext || options.hasVisualContext)
+
+  if (!normalized) return { detected: false, confidence: 0, reason: 'rejected-empty' }
+  if (FILLER_OR_NOISE.has(normalized) || isRepeatedFiller(normalized)) {
+    return { detected: false, confidence: 0, reason: 'rejected-filler-noise' }
+  }
+  if (isHouseholdAssistantCommand(normalized)) {
+    return { detected: false, confidence: 0, reason: 'rejected-household-command' }
+  }
+  if (isCandidateAnswerLike(normalized)) {
+    return { detected: false, confidence: 0, reason: 'rejected-answer-like' }
+  }
+
+  const contextualFollowUp = matchesAny(normalized, FOLLOW_UP_PATTERNS)
+  const conditionalFollowUp = /^а если(?:\s|$)/u.test(normalized)
+  if ((contextualFollowUp || conditionalFollowUp) && hasContext) {
+    return { detected: true, confidence: options.source === 'final' ? 0.86 : 0.8, reason: 'short-follow-up-with-context' }
+  }
+  if (contextualFollowUp) {
+    return { detected: false, confidence: 0, reason: 'rejected-too-short-no-context' }
+  }
+
+  const visualDeictic = matchesAny(normalized, VISUAL_DEICTIC_PATTERNS)
+  if (visualDeictic) {
+    return options.hasVisualContext
+      ? { detected: true, confidence: options.source === 'final' ? 0.9 : 0.84, reason: 'visual-follow-up' }
+      : { detected: false, confidence: 0, reason: 'rejected-visual-follow-up-no-context' }
+  }
+
+  const directQuestion = matchesAny(normalized, DIRECT_QUESTION_PATTERNS)
+    || text.includes('?') && wordCount >= 2
+  if (directQuestion) {
+    return { detected: true, confidence: options.source === 'final' ? 0.92 : 0.86, reason: 'direct-question' }
+  }
+
+  if (matchesAny(normalized, IMPERATIVE_PATTERNS)) {
+    return { detected: true, confidence: options.source === 'final' ? 0.9 : 0.84, reason: 'imperative-explain' }
+  }
+
+  if (matchesAny(normalized, VISUAL_TOPIC_PATTERNS) && wordCount >= 3) {
+    return { detected: true, confidence: options.source === 'final' ? 0.86 : 0.8, reason: 'visual-topic-prompt' }
+  }
+
+  if (matchesAny(normalized, TECHNICAL_TOPIC_PATTERNS) && wordCount >= 3) {
+    return { detected: true, confidence: options.source === 'final' ? 0.82 : 0.76, reason: 'technical-topic' }
+  }
+
+  if (conditionalFollowUp || wordCount <= 2) {
+    return { detected: false, confidence: 0, reason: 'rejected-too-short-no-context' }
+  }
+  return {
+    detected: false,
+    confidence: 0,
+    reason: options.source === 'partial' ? 'waiting-final-transcript' : 'rejected-no-interview-signal'
+  }
 }
 
 function clampCandidate(text: string) {
@@ -317,7 +475,6 @@ function recentContext(segments: TranscriptSegment[] = [], partial: PartialTrans
 
 export function detectQuestion(input: DetectQuestionInput): QuestionDetection {
   const now = input.now ?? Date.now()
-  const minChars = input.source === 'manual' ? 3 : input.minChars ?? 20
   const cleaned = normalizeObviousSttArtifacts(input.text)
   const extracted = input.source === 'manual'
     ? {
@@ -328,24 +485,33 @@ export function detectQuestion(input: DetectQuestionInput): QuestionDetection {
         reason: 'manual'
       }
     : extractLatestQuestionCandidate(cleaned, input.segments)
-  const candidate = extracted?.text ?? ''
+  let candidate = extracted?.text ?? clampCandidate(cleaned)
+  const manualText = normalizeForComparison(candidate)
+  let classification = input.source === 'manual'
+    ? { detected: Boolean(manualText), confidence: manualText ? 0.9 : 0, reason: manualText ? 'manual' : 'rejected-empty' }
+    : classifyInterviewPrompt(candidate, {
+        source: input.source,
+        hasTextContext: input.hasTextContext,
+        hasVisualContext: input.hasVisualContext
+      })
+  if (!classification.detected && input.source !== 'manual' && normalizeForComparison(candidate) !== normalizeForComparison(cleaned)) {
+    const wholeClassification = classifyInterviewPrompt(cleaned, {
+      source: input.source,
+      hasTextContext: input.hasTextContext,
+      hasVisualContext: input.hasVisualContext
+    })
+    if (wholeClassification.detected) {
+      candidate = clampCandidate(cleaned)
+      classification = wholeClassification
+    }
+  }
   const lower = normalizeForComparison(candidate)
   const ruHits = includesTrigger(lower, RU_TRIGGERS)
   const enHits = includesTrigger(lower, EN_TRIGGERS)
-  const strongHits = includesTrigger(lower, STRONG_RU_PATTERNS).length + includesTrigger(lower, STRONG_EN_PATTERNS).length
-  const hasQuestionMark = candidate.includes('?')
-  const hasTrigger = ruHits.length > 0 || enHits.length > 0
-  const answerLike = isCandidateAnswerLike(lower)
-  const householdCommand = input.source !== 'manual' && isHouseholdAssistantCommand(cleaned)
-  const conciseQuestion = [
-    'что такое', 'кто такой', 'кто такая', 'зачем нужен', 'для чего нужен',
-    'what is', 'who is', 'define ', 'why use'
-  ].some((starter) => lower.includes(starter))
-  const enoughLength = lower.length >= minChars || lower.length >= 10 && conciseQuestion
-  const detected = Boolean(extracted && !householdCommand && enoughLength && (hasTrigger || hasQuestionMark || strongHits > 0) && !(answerLike && strongHits === 0 && !hasQuestionMark))
+  const detected = classification.detected
   const language = ruHits.length > enHits.length ? 'ru' : enHits.length > ruHits.length ? 'en' : detectLanguage(candidate)
   const confidence = detected
-    ? Math.min(0.98, Math.max(extracted?.confidence ?? 0, 0.48 + (hasQuestionMark ? 0.18 : 0) + Math.min(0.3, (ruHits.length + enHits.length + strongHits) * 0.12) + (input.source === 'final' ? 0.05 : 0)))
+    ? Math.min(0.98, Math.max(classification.confidence, extracted?.confidence ?? 0))
     : 0
 
   return {
@@ -357,7 +523,7 @@ export function detectQuestion(input: DetectQuestionInput): QuestionDetection {
     recentContext: recentContext(input.segments, input.partial, input.contextSeconds, now),
     rawSttSnippet: extracted?.rawSnippet ?? cleaned,
     detectedAt: now,
-    reason: detected ? extracted?.reason || [...ruHits, ...enHits, hasQuestionMark ? '?' : ''].filter(Boolean).join(', ') : undefined
+    reason: classification.reason
   }
 }
 

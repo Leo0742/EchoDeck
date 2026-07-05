@@ -44,12 +44,21 @@ export interface SafeConfig {
   textContext: TextContextSafeConfig
   vision: VisualSafeConfig
   ui: UiPreferences
+  compactShortcut: string
+  compactShortcutFallback: string
+  compactShortcutDiagnostic?: VisualShortcutDiagnostic
   stealthShortcut: string
   missing: string[]
 }
 
 export interface UiPreferences {
   compactMode: boolean
+  compactModeEnabledDefault: boolean
+  compactWindowWidth: number
+  compactWindowHeight: number
+  compactShowVisualThumbnail: boolean
+  compactFontSize: number
+  showCompactButton: boolean
   expandedVisualDefault: boolean
   showTranscriptDefault: boolean
   showBenchmarkButton: boolean
@@ -304,6 +313,8 @@ export interface EchoDeckApi {
   stopTranscription: () => Promise<void>
   sendAudio: (pcm: ArrayBuffer) => void
   copyText: (text: string) => Promise<void>
+  setCompactMode: (active: boolean) => Promise<{ ok: boolean; error?: string }>
+  onCompactModeShortcut: (callback: () => void) => () => void
   ask: (request: AskRequest) => Promise<{ ok: boolean; error?: string }>
   getTextContext: () => Promise<TextContextSnapshot>
   newTextTopic: () => Promise<{ ok: boolean; error?: string }>
