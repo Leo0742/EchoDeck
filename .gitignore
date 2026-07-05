@@ -14,6 +14,10 @@ AGENTS.md
 detector-lab/reports/latest.json
 detector-lab/reports/latest.md
 detector-lab/reports/failures.jsonl
+detector-lab/reports/latest-codex-handoff.md
+detector-lab/reports/latest-codex-handoff.json
+detector-lab/reports/latest-failure-groups.json
+detector-lab/reports/latest-regression-candidates.jsonl
 detector-lab/reports/history/
 detector-lab/datasets/general/*.jsonl
 detector-lab/datasets/general/*_summary.md

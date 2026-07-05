@@ -51,6 +51,9 @@ export interface DetectorReport extends Counts {
   startedAt: string
   finishedAt: string
   datasetPath: string
+  datasetTotalTurns: number
+  skippedDatasetMarkers: number
+  evaluatedTurns: number
   byTopic: Record<string, Counts>
   byKind: Record<string, Counts>
   bySpeaker: Record<string, Counts>
@@ -58,6 +61,52 @@ export interface DetectorReport extends Counts {
   topFalseNegatives: RankedFailure[]
   topFalsePositives: RankedFailure[]
   suggestedNextTestAdditions: string[]
+}
+
+export interface FailureGroup {
+  normalizedText: string
+  text: string
+  count: number
+  sourceFailureIds: string[]
+  reasons: Record<string, number>
+  topics: Record<string, number>
+  kinds: Record<string, number>
+  failureType: 'false_negative' | 'false_positive'
+}
+
+export interface RegressionCandidate {
+  sourceFailureIds: string[]
+  text: string
+  expectedQuestion: boolean
+  hasTextContext: boolean
+  hasVisualContext: boolean
+  kind: string
+  topic: string
+  failureType: 'false_negative' | 'false_positive'
+  reason: string
+  suggestedTestName: string
+}
+
+export interface CodexHandoff {
+  runId: string
+  datasetPath: string
+  datasetTotalTurns: number
+  skippedDatasetMarkers: number
+  evaluatedTurns: number
+  metrics: Pick<Counts, 'recall' | 'precision' | 'accuracy' | 'f1' | 'falseNegativeRate' | 'falsePositiveRate'>
+  counts: Pick<Counts, 'expectedQuestions' | 'expectedNonQuestions' | 'TP' | 'FP' | 'FN' | 'TN'>
+  topFalseNegativesGrouped: FailureGroup[]
+  topFalsePositivesGrouped: FailureGroup[]
+  failuresByReason: Record<string, number>
+  failuresByKind: Record<string, number>
+  failuresByTopic: Record<string, number>
+  detectorReasons: Record<string, number>
+  datasetIssues: string[]
+  detectorIssues: string[]
+  skippedArtificialMarkers: Array<{ kind: string; count: number; exampleText: string }>
+  suggestedRegressionCases: RegressionCandidate[]
+  suggestedNextTasks: string[]
+  remainingWorkSummary: string
 }
 
 export interface FailureRecord {

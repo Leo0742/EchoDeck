@@ -15,8 +15,11 @@ export function renderMarkdown(report: DetectorReport, topN = 10) {
   const rejected = report.topFailureReasons.slice(0, topN).map((item) => `- ${item.reason}: ${item.count}`).join('\n') || '- None'
   return [
     '# EchoDeck Question Detector Lab', '',
+    'Run completed successfully.', '',
     `Run: ${report.runId}`, `Dataset: ${report.datasetPath}`, '',
-    `Total turns: ${report.totalTurns}`,
+    `Dataset total turns: ${report.datasetTotalTurns}`,
+    `Skipped dataset markers: ${report.skippedDatasetMarkers}`,
+    `Evaluated turns: ${report.evaluatedTurns}`,
     `Expected questions: ${report.expectedQuestions}`,
     `Expected non-questions: ${report.expectedNonQuestions}`, '',
     `Recall: ${percent(report.recall)}`,
@@ -28,8 +31,18 @@ export function renderMarkdown(report: DetectorReport, topN = 10) {
     renderFailures(`Top ${topN} missed questions`, report.topFalseNegatives.slice(0, topN)), '',
     renderFailures(`Top ${topN} false positives`, report.topFalsePositives.slice(0, topN)), '',
     '## Top rejected reasons', '', rejected, '',
-    '## Recommendations', '',
-    ...report.suggestedNextTestAdditions.map((item) => `- ${item}`)
+    '## Remaining work', '',
+    `- Missed questions: ${report.FN}`,
+    `- False positives: ${report.FP}`,
+    `- Skipped dataset markers: ${report.skippedDatasetMarkers}`,
+    '- Detector tuning candidates: real FN/FP only', '',
+    '## Next recommended action', '',
+    'Use latest-codex-handoff.md for the next detector-tuning task.',
+    'Do not tune using skipped artificial markers.', '',
+    '## Codex handoff', '',
+    '- detector-lab/reports/latest-codex-handoff.md',
+    '- detector-lab/reports/latest-failure-groups.json',
+    '- detector-lab/reports/latest-regression-candidates.jsonl'
   ].join('\n') + '\n'
 }
 

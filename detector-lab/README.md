@@ -11,7 +11,16 @@ npm run detector:hourly
 npm run detector:telegram:chat-id
 ```
 
-Each evaluation writes `latest.json`, `latest.md`, `failures.jsonl`, and timestamped JSON/Markdown history under `detector-lab/reports/`. Generated reports are ignored by Git.
+Each evaluation excludes artificial `visual_context_marker` rows from detector calls and primary metrics. It reports dataset totals, skipped markers, and evaluated turns separately.
+
+Every run writes `latest.json`, `latest.md`, `failures.jsonl`, and these Codex handoff artifacts under `detector-lab/reports/`:
+
+- `latest-codex-handoff.md`
+- `latest-codex-handoff.json`
+- `latest-failure-groups.json`
+- `latest-regression-candidates.jsonl`
+
+Timestamped copies are stored in `detector-lab/reports/history/`. Generated reports are ignored by Git.
 
 ## Telegram
 

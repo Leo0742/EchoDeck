@@ -1,11 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, relative, resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { detectQuestion } from '../../src/questionDetector'
 import type { DetectQuestionInput } from '../../src/questionDetector'
 import type { QuestionDetection } from '../../src/types'
 import { loadDataset } from './loadDataset'
 import { computeMetrics, groupMetrics } from './metrics'
+import { buildRegressionCandidates, countBy, countReasons, groupFailures } from './failureAnalysis'
+import { buildCodexHandoff, renderCodexHandoff } from './renderHandoff'
 import { renderMarkdown } from './renderReport'
 import type { DatasetRow, DetectorReport, EvaluatedRow, FailureRecord, RankedFailure } from './types'
 
@@ -53,11 +55,18 @@ function suggestions(rows: EvaluatedRow[]) {
   return result
 }
 
-export async function evaluateDataset(datasetPath: string, options: { detector?: Detector; reportsDir?: string; now?: Date } = {}) {
+export async function evaluateDataset(datasetPath: string, options: { detector?: Detector; reportsDir?: string; now?: Date; logger?: Pick<Console, 'log'> | false } = {}) {
   const started = options.now ?? new Date()
+  const logger = options.logger === false ? undefined : options.logger ?? console
+  logger?.log('Evaluation started.')
   const rows = await loadDataset(datasetPath)
+  logger?.log(`Dataset loaded: ${rows.length} total turns.`)
+  const skippedMarkers = rows.filter((row) => row.kind === 'visual_context_marker')
+  const evaluationRows = rows.filter((row) => row.kind !== 'visual_context_marker')
+  logger?.log(`Skipped dataset markers: ${skippedMarkers.length}.`)
+  logger?.log(`Evaluated turn count: ${evaluationRows.length}.`)
   const detector = options.detector ?? detectQuestion
-  const evaluated: EvaluatedRow[] = rows.map((row: DatasetRow) => {
+  const evaluated: EvaluatedRow[] = evaluationRows.map((row: DatasetRow) => {
     const result = detector({
       source: 'final', text: row.text,
       hasTextContext: Boolean(row.hasTextContext), hasVisualContext: Boolean(row.hasVisualContext)
@@ -74,6 +83,7 @@ export async function evaluateDataset(datasetPath: string, options: { detector?:
   const report: DetectorReport = {
     runId, startedAt: started.toISOString(), finishedAt: finished.toISOString(), datasetPath: relative(process.cwd(), resolve(datasetPath)),
     ...computeMetrics(evaluated),
+    datasetTotalTurns: rows.length, skippedDatasetMarkers: skippedMarkers.length, evaluatedTurns: evaluated.length,
     byTopic: groupMetrics(evaluated, 'topic'), byKind: groupMetrics(evaluated, 'kind'), bySpeaker: groupMetrics(evaluated, 'speaker'),
     topFailureReasons: failureReasons(evaluated),
     topFalseNegatives: failures.filter((row) => row.outcome === 'FN').map(rankFailure),
@@ -86,11 +96,27 @@ export async function evaluateDataset(datasetPath: string, options: { detector?:
   const json = `${JSON.stringify(report, null, 2)}\n`
   const markdown = renderMarkdown(report, Number(process.env.DETECTOR_REPORT_TOP_N ?? 10))
   const failureJsonl = failures.map((row) => JSON.stringify(failureRecord(row))).join('\n') + (failures.length ? '\n' : '')
+  const regressionCandidates = buildRegressionCandidates(evaluated)
+  const handoff = buildCodexHandoff(report, evaluated, skippedMarkers, regressionCandidates)
+  const handoffJson = `${JSON.stringify(handoff, null, 2)}\n`
+  const handoffMarkdown = renderCodexHandoff(handoff)
+  const failureGroups = {
+    falseNegatives: groupFailures(evaluated, 'FN'), falsePositives: groupFailures(evaluated, 'FP'),
+    byReason: countReasons(failures), byKind: countBy(failures, 'kind'), byTopic: countBy(failures, 'topic')
+  }
+  const failureGroupsJson = `${JSON.stringify(failureGroups, null, 2)}\n`
+  const regressionJsonl = regressionCandidates.map((candidate) => JSON.stringify(candidate)).join('\n') + (regressionCandidates.length ? '\n' : '')
   await Promise.all([
     writeFile(resolve(reportsDir, 'latest.json'), json), writeFile(resolve(reportsDir, 'latest.md'), markdown),
     writeFile(resolve(reportsDir, 'failures.jsonl'), failureJsonl),
-    writeFile(resolve(historyDir, `${runId}.json`), json), writeFile(resolve(historyDir, `${runId}.md`), markdown)
+    writeFile(resolve(reportsDir, 'latest-codex-handoff.json'), handoffJson), writeFile(resolve(reportsDir, 'latest-codex-handoff.md'), handoffMarkdown),
+    writeFile(resolve(reportsDir, 'latest-failure-groups.json'), failureGroupsJson), writeFile(resolve(reportsDir, 'latest-regression-candidates.jsonl'), regressionJsonl),
+    writeFile(resolve(historyDir, `${runId}.json`), json), writeFile(resolve(historyDir, `${runId}.md`), markdown),
+    writeFile(resolve(historyDir, `${runId}-codex-handoff.json`), handoffJson), writeFile(resolve(historyDir, `${runId}-codex-handoff.md`), handoffMarkdown),
+    writeFile(resolve(historyDir, `${runId}-failure-groups.json`), failureGroupsJson), writeFile(resolve(historyDir, `${runId}-regression-candidates.jsonl`), regressionJsonl)
   ])
+  logger?.log(`Evaluation completed: TP=${report.TP} FP=${report.FP} FN=${report.FN} TN=${report.TN}.`)
+  logger?.log(`Reports written to ${reportsDir}.`)
   return report
 }
 
@@ -98,8 +124,7 @@ async function main() {
   const datasetPath = process.argv[2] ?? process.env.DETECTOR_DATASET_PATH
   if (!datasetPath) throw new Error('Dataset path is required: npm run detector:eval -- <path>')
   const report = await evaluateDataset(datasetPath)
-  console.log(`Evaluated ${report.totalTurns} turns: TP=${report.TP} FP=${report.FP} FN=${report.FN} TN=${report.TN}`)
-  console.log(`Reports written to ${resolve('detector-lab/reports')}`)
+  console.log(`Run completed successfully: ${report.evaluatedTurns} evaluated turns (${report.skippedDatasetMarkers} markers skipped).`)
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main().catch((error) => {
