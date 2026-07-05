@@ -50,7 +50,7 @@ const ANSWER_LIKE = [
   'я бы не', 'я бы начал', 'я бы проверил', 'в моем проекте', 'в моём проекте',
   'я использовал', 'основная идея', 'сначала я бы', 'это стиль',
   'у меня был учебный пример', 'i think we should', 'i had a student project',
-  'у меня был похожий случай', 'i had a similar case', 'i think the issue',
+  'у меня был похожий случай', 'i had a similar case', 'i think', 'i think the issue',
   'i need to', 'я уже рассказал', 'i am going to', 'i already explained', 'the task said'
 ]
 
@@ -174,6 +174,12 @@ const HOUSEHOLD_ASSISTANT_PATTERNS = [
   /(?:^|\s)(?:включи|выключи) .{0,30}(?:свет|лампу|музыку)(?=\s|$)/u,
   /(?:^|\s)(?:поставь|запусти|останови|отмени) .{0,24}(?:таймер|будильник)(?=\s|$)/u,
   /(?:^|\s)(?:позвони|напомни|отправь сообщение)(?=\s|$)/u
+]
+
+const NON_QUESTION_STATEMENT_PATTERNS = [
+  /^(?:сегодня мы обсуждаем|также важно|следующий раздел интервью|вопрос был про|на экране открыт)(?:\s|$)/u,
+  /(?:^|\s)часто встречается в (?:backend|бэкенд)[ -]?проектах$/u,
+  /^(?:the team uses|this slide mentions|the interviewer asked about|we have .+ left)\b/u
 ]
 
 export interface QuestionCandidate {
@@ -340,6 +346,9 @@ export function classifyInterviewPrompt(text: string, options: {
   if (isCandidateAnswerLike(normalized)) {
     return { detected: false, confidence: 0, reason: 'rejected-answer-like' }
   }
+  if (matchesAny(normalized, NON_QUESTION_STATEMENT_PATTERNS)) {
+    return { detected: false, confidence: 0, reason: 'rejected-statement-like' }
+  }
 
   const adversarialContextualFollowUp = /^(?:а дальше|и что потом|а почему именно так|а в проде|а под нагрузкой|а как проверить|а как это объяснить проще|а тестами как|а мониторинг какой|а метрики какие|а где узкое место|а что с (?:памятью|безопасностью)|а что сказал бы тимлиду|what about (?:monitoring|tests)|which metrics|why exactly|what is the bottleneck|what if .+|and then)$/u.test(followUpNormalized)
   const contextualFollowUp = matchesAny(followUpNormalized, FOLLOW_UP_PATTERNS) || adversarialContextualFollowUp
@@ -366,6 +375,10 @@ export function classifyInterviewPrompt(text: string, options: {
 
   if (matchesAny(normalized, INTERVIEW_FRAME_PATTERNS)) {
     return { detected: true, confidence: options.source === 'final' ? 0.92 : 0.86, reason: 'interview-frame' }
+  }
+
+  if (/^допустим .+ что (?:проверишь|проверите|проверять) первым/u.test(normalized)) {
+    return { detected: true, confidence: options.source === 'final' ? 0.9 : 0.84, reason: 'hypothetical-interview-frame' }
   }
 
   if (matchesAny(normalized, MESSY_INTERVIEW_PATTERNS) || matchesAny(promptNormalized, MESSY_INTERVIEW_PATTERNS)) {
