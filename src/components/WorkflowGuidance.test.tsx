@@ -39,10 +39,30 @@ describe('real workflow guidance', () => {
   })
 
   it('keeps secondary actions in More without duplicating Settings', () => {
-    const html = renderToStaticMarkup(<Toolbar {...toolbarProps} onOpenSettings={() => undefined} onToggleContextDetails={() => undefined} onResetLayout={() => undefined} />)
+    const html = renderToStaticMarkup(<Toolbar {...toolbarProps}
+      textContext={{ enabled: true, mode: 'custom', maxTurns: 999, maxChars: 20000, autoSummary: false, debugEnabled: false, newTopicShortcut: 'CommandOrControl+Shift+N' }}
+      onNewTopic={() => undefined} onOpenSettings={() => undefined} onToggleContextDetails={() => undefined} onResetLayout={() => undefined}
+      onToggleCompact={() => undefined} onToggleStealth={() => undefined} stealthShortcut="CommandOrControl+Shift+D"
+      voiceVisualFollowUpAvailable
+    />)
+    const topLevel = html.slice(0, html.indexOf('<details'))
+    expect(topLevel).toContain('Start')
+    expect(topLevel).toContain('Stop')
+    expect(topLevel).toContain('Ask last 15s')
+    expect(topLevel).toContain('Auto ON')
+    expect(topLevel).toContain('Settings')
+    expect(topLevel).not.toContain('New topic')
+    expect(topLevel).not.toContain('Ask Screen')
+    expect(topLevel).not.toContain('Compact OFF')
+    expect(topLevel).not.toContain('Stealth OFF')
     expect(html).toContain('Copy transcript')
     expect(html).toContain('Clear transcript')
     expect(html).toContain('Benchmark OFF')
+    expect(html).toContain('New topic')
+    expect(html).toContain('Ask Screen')
+    expect(html).toContain('Ask visual from speech')
+    expect(html).toContain('Compact OFF')
+    expect(html).toContain('Stealth OFF')
     expect(html).toContain('Context details')
     expect(html).toContain('Reset layout')
     expect((html.match(/Settings/g) ?? []).length).toBe(1)

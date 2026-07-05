@@ -62,54 +62,28 @@ export function Toolbar(props: ToolbarProps) {
         <button className="button" onClick={props.onStop} disabled={props.status === 'idle'}>
           <CircleStop size={15} /> Stop
         </button>
-        {props.textContext ? (
-          <button className="button button-topic" onClick={props.onNewTopic} title="Clear only the normal text answer context">
-            <FilePlus2 size={15} /> New topic <kbd>{formatVisualShortcut(props.textContext.newTopicShortcutDiagnostic?.registeredShortcut || props.textContext.newTopicShortcut)}</kbd>
-          </button>
-        ) : null}
         <button className="button button-accent" onClick={props.onAskRecent}>
           <Sparkles size={15} /> Ask last {props.windowSeconds}s <kbd>{props.hotkey}</kbd>
         </button>
-        <button className="button button-visual" onClick={props.onAskScreen} disabled={props.askScreenDisabled} title="Capture the display under the cursor once and ask the visual model">
-          <ScanSearch size={15} /> Ask Screen <kbd>{formatVisualShortcut(activeShortcut)}</kbd>
-        </button>
-        {shortcutUnavailable ? <span className="shortcut-warning" title={shortcutDiagnostic.registrationError}>Global Ask Screen shortcut unavailable</span> : null}
-        {props.voiceVisualFollowUpAvailable ? <button className="button button-visual" onClick={props.onVoiceVisualFollowUp} disabled={props.voiceVisualFollowUpDisabled} title={props.voiceVisualFollowUpDisabled ? 'Capture a screen first, then ask voice follow-ups about it.' : 'Reuse the current screenshot and ask using recent speech.'}><Mic size={15} /> Ask visual from speech</button> : null}
         <button className={`button ${props.autoAnswerEnabled ? 'button-live' : ''}`} onClick={props.onToggleAutoAnswer} title="Automatically answers detected interview questions.">
           <Bot size={15} /> Auto {props.autoAnswerEnabled ? 'ON' : 'OFF'}
         </button>
-        {props.showCompactButton !== false && props.onToggleCompact ? <button className={`button button-compact${props.compactActive ? ' active' : ''}`} onClick={props.onToggleCompact} title="Switch between the full and compact answer workspaces">
-          <Minimize2 size={15} /> {props.compactActive ? 'Compact ON' : 'Compact OFF'} <kbd>{formatShortcutBadge(compactShortcut)}</kbd>
-        </button> : null}
-        {compactShortcutWarning ? <span className="shortcut-warning compact-shortcut-warning" title={props.compactShortcutDiagnostic?.registrationError}>{compactShortcutWarning}</span> : null}
-        {props.showBenchmarkButton ? <button
-          className={`button ${props.benchmarkMode ? 'button-benchmark' : ''}`}
-          onClick={props.onToggleBenchmark}
-          disabled={props.benchmarkDisabled}
-          title="Run all six configured model slots on the next question"
-        >
-          <Gauge size={15} /> Benchmark {props.benchmarkMode ? 'ON' : 'OFF'}
-        </button> : null}
-        {props.onToggleStealth ? (
-          <button
-            className={`button ${props.stealthActive ? 'button-stealth' : ''}`}
-            onClick={props.onToggleStealth}
-            title={props.stealthActive ? 'Stealth ON - window is hidden from screen capture.' : 'Stealth OFF - window is visible to screen capture.'}
-          >
-            {props.stealthActive ? <EyeOff size={15} /> : <Eye size={15} />}
-            Stealth {props.stealthActive ? 'ON' : 'OFF'} <kbd>{formatVisualShortcut(props.stealthShortcut ?? 'CommandOrControl+Shift+D')}</kbd>
-          </button>
-        ) : null}
         {props.onOpenSettings ? <button className="button toolbar-settings" onClick={props.onOpenSettings}><Settings2 size={15} /> Settings</button> : null}
         <details className="more-menu">
-          <summary className="button"><Menu size={15} /> More</summary>
-          <div className="more-menu-popover">
-            {props.onToggleCompact ? <button onClick={props.onToggleCompact}><Minimize2 size={14} /> {props.compactActive ? 'Full View' : 'Compact OFF'} <kbd>{formatShortcutBadge(compactShortcut)}</kbd></button> : null}
-            <button onClick={props.onCopy}><Copy size={14} /> Copy transcript</button>
-            <button onClick={props.onClear}><Trash2 size={14} /> Clear transcript</button>
-            <button onClick={props.onToggleBenchmark} disabled={props.benchmarkDisabled}><Gauge size={14} /> Benchmark {props.benchmarkMode ? 'ON' : 'OFF'}</button>
-            {props.onResetLayout ? <button onClick={props.onResetLayout}>Reset layout</button> : null}
-            {props.onToggleContextDetails ? <button onClick={props.onToggleContextDetails}>Context details</button> : null}
+          <summary className="button" aria-label="More actions"><Menu size={15} /> More</summary>
+          <div className="more-menu-popover" role="menu" aria-label="Secondary actions">
+            {props.textContext ? <button role="menuitem" onClick={props.onNewTopic} title="Clear only the normal text answer context"><FilePlus2 size={14} /> New topic <kbd>{formatVisualShortcut(props.textContext.newTopicShortcutDiagnostic?.registeredShortcut || props.textContext.newTopicShortcut)}</kbd></button> : null}
+            <button role="menuitem" className="button-visual" onClick={props.onAskScreen} disabled={props.askScreenDisabled} title="Capture the display under the cursor once and ask the visual model"><ScanSearch size={14} /> Ask Screen <kbd>{formatVisualShortcut(activeShortcut)}</kbd></button>
+            {shortcutUnavailable ? <span className="menu-warning" title={shortcutDiagnostic.registrationError}>Global Ask Screen shortcut unavailable</span> : null}
+            {props.voiceVisualFollowUpAvailable ? <button role="menuitem" className="button-visual" onClick={props.onVoiceVisualFollowUp} disabled={props.voiceVisualFollowUpDisabled} title={props.voiceVisualFollowUpDisabled ? 'Capture a screen first, then ask voice follow-ups about it.' : 'Reuse the current screenshot and ask using recent speech.'}><Mic size={14} /> Ask visual from speech</button> : null}
+            {props.onToggleCompact ? <button role="menuitem" onClick={props.onToggleCompact}><Minimize2 size={14} /> Compact {props.compactActive ? 'ON' : 'OFF'} <kbd>{formatShortcutBadge(compactShortcut)}</kbd></button> : null}
+            {compactShortcutWarning ? <span className="menu-warning" title={props.compactShortcutDiagnostic?.registrationError}>{compactShortcutWarning}</span> : null}
+            {props.onToggleStealth ? <button role="menuitem" onClick={props.onToggleStealth} title={props.stealthActive ? 'Stealth ON - window is hidden from screen capture.' : 'Stealth OFF - window is visible to screen capture.'}>{props.stealthActive ? <EyeOff size={14} /> : <Eye size={14} />} Stealth {props.stealthActive ? 'ON' : 'OFF'} <kbd>{formatVisualShortcut(props.stealthShortcut ?? 'CommandOrControl+Shift+D')}</kbd></button> : null}
+            <button role="menuitem" onClick={props.onCopy}><Copy size={14} /> Copy transcript</button>
+            <button role="menuitem" onClick={props.onClear}><Trash2 size={14} /> Clear transcript</button>
+            <button role="menuitem" onClick={props.onToggleBenchmark} disabled={props.benchmarkDisabled}><Gauge size={14} /> Benchmark {props.benchmarkMode ? 'ON' : 'OFF'}</button>
+            {props.onResetLayout ? <button role="menuitem" onClick={props.onResetLayout}>Reset layout</button> : null}
+            {props.onToggleContextDetails ? <button role="menuitem" onClick={props.onToggleContextDetails}>Context details</button> : null}
           </div>
         </details>
       </div>

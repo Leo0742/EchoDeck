@@ -105,13 +105,14 @@ describe('CompactWorkspace', () => {
 })
 
 describe('full toolbar Compact Mode entry', () => {
-  it('renders the Compact button and shortcut', () => {
+  it('renders the Compact action and shortcut in More', () => {
     const html = renderToStaticMarkup(<Toolbar
       status="idle" onStart={noop} onStop={noop} onCopy={noop} onClear={noop} onAskRecent={noop} onAskScreen={noop}
       autoAnswerEnabled onToggleAutoAnswer={noop} benchmarkMode={false} benchmarkDisabled={false} onToggleBenchmark={noop}
       windowSeconds={15} hotkey="H" visualShortcut={buildVisualConfig({})} onToggleCompact={noop}
       compactShortcut="CommandOrControl+Shift+C" compactShortcutDiagnostic={{ configuredShortcut: 'CommandOrControl+Shift+C', registeredShortcut: 'CommandOrControl+Shift+C', fallbackUsed: false }}
     />)
+    expect(html).not.toContain('button-compact')
     expect(html).toContain('Compact OFF')
     expect(html).toContain('Cmd+Shift+C')
   })

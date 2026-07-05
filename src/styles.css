@@ -72,10 +72,12 @@ button { color: inherit; }
 .more-menu { position: relative; }
 .more-menu > summary { list-style: none; }
 .more-menu > summary::-webkit-details-marker { display: none; }
-.more-menu-popover { position: absolute; z-index: 40; top: calc(100% + 7px); right: 0; width: 210px; display: grid; padding: 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: #0c1b29; box-shadow: 0 16px 38px rgba(0,0,0,.45); }
+.more-menu-popover { position: absolute; z-index: 40; top: calc(100% + 7px); right: 0; width: 270px; max-height: min(70vh, 430px); overflow-y: auto; display: grid; padding: 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: #0c1b29; box-shadow: 0 16px 38px rgba(0,0,0,.45); }
 .more-menu-popover button { min-height: 36px; display: flex; align-items: center; gap: 9px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: var(--text-soft); text-align: left; cursor: pointer; }
 .more-menu-popover button:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
 .more-menu-popover button:disabled { opacity: .4; }
+.more-menu-popover kbd { margin-left: auto; color: #7897a8; font: 8px/1 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+.menu-warning { padding: 5px 10px; color: var(--amber); font: 600 8px/1.3 ui-monospace, "SFMono-Regular", Menlo, monospace; }
 .toolbar-separator { width: 1px; height: 28px; background: var(--line); margin: 0 3px; }
 .button {
   min-height: 38px;
@@ -448,6 +450,14 @@ h1, h2 { margin: 0; overflow: hidden; color: var(--text); font-size: 15px; font-
 .mini-dot { width: 5px; height: 5px; }
 .answer-body { min-height: 0; overflow: auto; padding: 18px 16px 28px; scrollbar-color: #31495d transparent; scrollbar-width: thin; }
 .answer-body p { margin: 0; color: #e2ebea; font-size: var(--answer-font-size, 14px); line-height: 1.65; white-space: pre-wrap; }
+.answer-content { display: grid; gap: 12px; }
+.answer-content p { margin: 0; }
+.answer-inline-code { padding: 1px 4px; border: 1px solid #315068; border-radius: 3px; background: #0a1b29; color: #bfe8dc; font: .92em/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.answer-code-block { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #29465b; border-radius: 6px; background: #07131e; }
+.answer-code-block figcaption { padding: 6px 10px; border-bottom: 1px solid #29465b; color: #7fa7b9; font: 600 9px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; text-transform: lowercase; }
+.answer-code-block pre { max-width: 100%; margin: 0; overflow-x: auto; padding: 12px; scrollbar-color: #38566d #07131e; }
+.answer-code-block code { color: #d8e8e6; font: 12px/1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; white-space: pre; tab-size: 4; }
+.answer-rendered > .stream-caret { margin-top: 3px; }
 .answer-body .answer-placeholder { color: #657986; font-size: 10px; line-height: 1.55; }
 .answer-body .answer-error { color: #ff9c94; }
 .stream-caret { display: inline-block; width: 5px; height: 12px; margin-left: 3px; transform: translateY(2px); background: var(--mint); animation: blink 800ms step-end infinite; }
