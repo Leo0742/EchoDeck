@@ -1,8 +1,12 @@
+<p align="right">
+  <b>Русский</b> · <a href="README.en.md">English</a>
+</p>
+
 # EchoDeck
 
 <p align="center">
-  <b>Real-time AI interview and study assistant for macOS</b><br />
-  Live Speech-to-Text · Local question detection · Parallel LLM streaming · Visual screen Q&A · Context-aware follow-ups
+  <b>AI-ассистент для интервью и учёбы в реальном времени для macOS</b><br />
+  Live Speech-to-Text · Локальное определение вопросов · Параллельный LLM streaming · Visual screen Q&A · Контекстные follow-up вопросы
 </p>
 
 <p align="center">
@@ -16,36 +20,36 @@
 </p>
 
 <p align="center">
-  <a href="TECHNICAL.md"><b>Technical documentation</b></a> ·
-  <a href="QA_REPORT.md">QA report</a> ·
+  <a href="TECHNICAL.md"><b>Техническая документация</b></a> ·
+  <a href="QA_REPORT.md">QA-отчёт</a> ·
   <a href="REAL_WORKFLOW_QA.md">Real-workflow QA</a> ·
   <a href="detector-lab/README.md">Question Detector Lab</a>
 </p>
 
-## Overview
+## Обзор
 
-EchoDeck is a macOS desktop application built around an answer-first real-time workflow. It captures live microphone audio, streams it to Yandex SpeechKit, detects likely interviewer or technical questions locally, and sends the detected question to multiple configurable language-model providers in parallel.
+EchoDeck — desktop-приложение для macOS, построенное вокруг answer-first workflow в реальном времени. Оно захватывает звук с микрофона, потоково отправляет его в Yandex SpeechKit, локально определяет вероятные вопросы интервьюера или технические вопросы и параллельно передаёт найденный вопрос нескольким настраиваемым провайдерам языковых моделей.
 
-The transcript is intentionally secondary to the answer workspace. EchoDeck can begin an answer from a stabilized partial Speech-to-Text result instead of waiting for the entire utterance to finish, while duplicate suppression, cooldown logic, and final-result replacement reduce repeated or stale requests.
+Транскрипт намеренно вторичен по отношению к рабочей области ответов. EchoDeck может начать формировать ответ уже по стабилизированному partial-результату Speech-to-Text, не ожидая полного завершения фразы, а подавление дублей, cooldown-логика и замена partial на final уменьшают количество повторных и устаревших запросов.
 
-A separate **Visual Answer** workflow can capture the display under the cursor, combine the screenshot with the current spoken/manual context, and stream a multimodal answer. Follow-up questions reuse the same in-memory screenshot and a bounded visual conversation history.
+Отдельный workflow **Visual Answer** умеет захватывать экран под курсором, объединять скриншот с текущим голосовым или ручным контекстом и потоково получать мультимодальный ответ. Follow-up вопросы используют тот же скриншот в памяти и ограниченную историю визуального диалога.
 
-For the complete low-level configuration, provider contracts, environment variables, shortcut behavior, testing procedure, troubleshooting, and implementation notes, see **[TECHNICAL.md](TECHNICAL.md)**. The previous detailed README was preserved there rather than deleted.
+Полная низкоуровневая конфигурация, контракты провайдеров, переменные окружения, поведение горячих клавиш, процедура тестирования, troubleshooting и детали реализации находятся в **[TECHNICAL.md](TECHNICAL.md)**. Предыдущий подробный README был сохранён там, а не удалён.
 
-## What this project demonstrates
+## Что демонстрирует проект
 
-- **Desktop application engineering** with Electron, React, TypeScript, Vite, context isolation, typed IPC boundaries, global shortcuts, native permissions, packaging, and macOS-specific window behavior.
-- **Real-time audio and STT processing** with Web Audio, `AudioWorklet`, mono PCM16 conversion, Yandex SpeechKit gRPC v3 duplex streaming, partial/final events, exponential reconnect backoff, and proactive stream renewal.
-- **Local NLP-style question detection** without an LLM call: bilingual RU/EN rules, STT artifact normalization, interview/technical prompt patterns, context-aware short follow-ups, candidate extraction, confidence scoring, duplicate detection, and false-positive suppression.
-- **Parallel AI-provider orchestration** with independent Yandex AI Studio and Polza.ai streaming requests, first-token/complete latency tracking, provider-specific failures, cancellation, timeout isolation, configurable model slots, and Benchmark mode.
-- **Multimodal screen Q&A** with cursor-display selection, Electron `desktopCapturer`, JPEG resizing, OpenAI-compatible `image_url` payloads, replaceable visual requests, in-memory screenshot sessions, typed and voice follow-ups, and bounded history.
-- **Stateful conversational context** with a separate text-topic session, deduplicated user turns, bounded character/turn limits, preferred successful answer selection, and explicit **New topic** reset behavior.
-- **Product and reliability work** through Settings, Compact Mode, resizable workspaces, defensive error states, extensive Vitest coverage, dedicated QA reports, and a standalone Question Detector evaluation lab.
+- **Разработка desktop-приложения** на Electron, React, TypeScript и Vite: context isolation, типизированные IPC-границы, global shortcuts, нативные permissions, упаковка приложения и специфичное для macOS поведение окон.
+- **Обработка аудио и STT в реальном времени**: Web Audio, `AudioWorklet`, преобразование в mono PCM16, duplex-streaming Yandex SpeechKit gRPC v3, partial/final события, exponential reconnect backoff и проактивное обновление стрима.
+- **Локальное NLP-подобное определение вопросов** без вызова LLM: RU/EN правила, нормализация STT-артефактов, паттерны интервью и технических вопросов, контекстные короткие follow-up фразы, извлечение кандидатов, confidence scoring, поиск дублей и подавление false positives.
+- **Параллельная оркестрация AI-провайдеров**: независимые streaming-запросы в Yandex AI Studio и Polza.ai, измерение first-token/complete latency, изолированные ошибки провайдеров, cancellation, timeout isolation, настраиваемые model slots и Benchmark mode.
+- **Мультимодальный screen Q&A**: выбор дисплея по положению курсора, Electron `desktopCapturer`, JPEG-resize, OpenAI-compatible `image_url` payload, заменяемые visual requests, screenshot sessions в памяти, текстовые и голосовые follow-up вопросы и ограниченная история.
+- **Состояние диалогового контекста**: отдельная text-topic session, дедупликация пользовательских turn'ов, ограничения по количеству turn'ов и символам, выбор предпочтительного успешного ответа и явный reset через **New topic**.
+- **Работа над продуктом и надёжностью**: Settings, Compact Mode, изменяемые размеры рабочих областей, защитные error states, обширные Vitest-проверки, отдельные QA-отчёты и самостоятельная лаборатория оценки Question Detector.
 
-## Product workflow
+## Workflow продукта
 
 ```text
-live speech
+живая речь
    ↓
 Web Audio / AudioWorklet
    ↓
@@ -55,47 +59,47 @@ Yandex SpeechKit gRPC v3
    ↓
 partial + final STT
    ↓
-local QuestionDetector
+локальный QuestionDetector
    ↓
 Auto Answer gate / debounce / dedupe
    ↓
-parallel streaming model answers
+параллельные streaming-ответы моделей
 ```
 
-The screen workflow runs independently:
+Screen workflow работает независимо:
 
 ```text
 Ask Screen / global shortcut
    ↓
-display under cursor
+дисплей под курсором
    ↓
 Electron desktopCapturer → JPEG
    ↓
-spoken + manual context + screenshot
+голосовой + ручной контекст + скриншот
    ↓
-multimodal provider
+мультимодальный провайдер
    ↓
 streaming Visual Answer + follow-up session
 ```
 
-## Screenshot
+## Скриншот
 
 <p align="center">
-  <img src="design/implementation-final.png" alt="EchoDeck live answer workspace" width="92%" />
+  <img src="design/implementation-final.png" alt="Рабочая область EchoDeck с ответами в реальном времени" width="92%" />
 </p>
 
-## Architecture
+## Архитектура
 
 ```mermaid
 flowchart LR
-    Mic[Microphone] --> Audio[Web Audio / AudioWorklet]
+    Mic[Микрофон] --> Audio[Web Audio / AudioWorklet]
     Audio --> PCM[Mono PCM16]
-    PCM --> Preload[Typed preload IPC]
+    PCM --> Preload[Типизированный preload IPC]
     Preload --> Main[Electron main process]
 
     Main --> STT[Yandex SpeechKit gRPC v3]
     STT --> Events[Partial / Final STT]
-    Events --> Detector[Local QuestionDetector]
+    Events --> Detector[Локальный QuestionDetector]
     Detector --> Gate[Auto Answer gate]
     Gate --> Main
 
@@ -104,7 +108,7 @@ flowchart LR
     Yandex --> Renderer[React answer workspace]
     Polza --> Renderer
 
-    Screen[desktopCapturer] --> Visual[Visual session in main memory]
+    Screen[desktopCapturer] --> Visual[Visual session в памяти main process]
     Visual --> Vision[Polza multimodal model]
     Vision --> Renderer
 
@@ -112,95 +116,95 @@ flowchart LR
     Context --> Main
 ```
 
-The **renderer** owns presentation state, transcript rendering, local question detection, Auto Answer UI decisions, and workspace interaction. The **Electron main process** owns credentials, provider networking, SpeechKit streaming, screenshot capture, request cancellation, settings persistence, text/visual sessions, clipboard access, native permissions, and global shortcuts. The **preload bridge** exposes a deliberately small typed API; `contextIsolation` is enabled and renderer `nodeIntegration` is disabled.
+**Renderer** отвечает за presentation state, отображение транскрипта, локальное определение вопросов, UI-решения Auto Answer и взаимодействие с рабочей областью. **Electron main process** владеет credentials, сетевыми запросами к провайдерам, SpeechKit streaming, screenshot capture, cancellation запросов, сохранением настроек, text/visual sessions, clipboard, нативными permissions и global shortcuts. **Preload bridge** публикует намеренно небольшой типизированный API; `contextIsolation` включён, а `nodeIntegration` в renderer отключён.
 
-## Main application areas
+## Основные части приложения
 
-| Area | Path | Purpose |
+| Область | Путь | Назначение |
 |---|---|---|
-| React renderer | `src/` | Live workspace, transcript, QuestionDetector, Auto Answer gate, answer state, visual state, settings UI, hotkeys, layouts, and reusable components. |
-| Electron main | `electron/` | SpeechKit client, LLM provider requests, SSE parsing, text/visual sessions, screenshot capture, settings persistence, global shortcuts, IPC, and desktop lifecycle. |
-| Audio worklet | `public/pcm-worklet.js` | Captures renderer audio frames before resampling and forwarding them to the main process. |
-| SpeechKit contract | `electron/proto/` | Local protobuf definition packaged with the desktop application for SpeechKit gRPC v3. |
-| Detector lab | `detector-lab/` | Text-only evaluation harness for `QuestionDetector`, metrics, failure grouping, reports, regression candidates, Telegram reporting, and optional systemd scheduling. |
-| Design / UI QA | `design/`, `UI_AUDIT.md`, `UI_QA_REPORT.md`, `design-qa.md` | Reference screenshots and UI validation material. |
-| Workflow QA | `QA_REPORT.md`, `REAL_WORKFLOW_QA.md`, `COMPACT_MODE_QA.md` | Functional, real-workflow, and compact-mode verification notes. |
-| Technical reference | `TECHNICAL.md` | Full detailed configuration, internals, provider setup, test sequence, troubleshooting, and previous README content. |
+| React renderer | `src/` | Live workspace, transcript, QuestionDetector, Auto Answer gate, состояние ответов, visual state, Settings UI, hotkeys, layouts и переиспользуемые компоненты. |
+| Electron main | `electron/` | SpeechKit client, запросы к LLM-провайдерам, SSE parsing, text/visual sessions, screenshot capture, сохранение настроек, global shortcuts, IPC и desktop lifecycle. |
+| Audio worklet | `public/pcm-worklet.js` | Захватывает аудиофреймы renderer до resampling и передачи в main process. |
+| SpeechKit contract | `electron/proto/` | Локальное protobuf-описание SpeechKit gRPC v3, которое упаковывается вместе с desktop-приложением. |
+| Detector lab | `detector-lab/` | Text-only evaluation harness для `QuestionDetector`: metrics, группировка ошибок, отчёты, regression candidates, Telegram reporting и опциональный systemd scheduling. |
+| Design / UI QA | `design/`, `UI_AUDIT.md`, `UI_QA_REPORT.md`, `design-qa.md` | Эталонные скриншоты и материалы UI validation. |
+| Workflow QA | `QA_REPORT.md`, `REAL_WORKFLOW_QA.md`, `COMPACT_MODE_QA.md` | Functional QA, real-workflow validation и проверки Compact Mode. |
+| Technical reference | `TECHNICAL.md` | Полная подробная конфигурация, internals, настройка провайдеров, test sequence, troubleshooting и содержимое предыдущего README. |
 
-## Core features
+## Основные возможности
 
 ### Live speech pipeline
 
-- Renderer-side microphone capture through `navigator.mediaDevices.getUserMedia` and Web Audio.
-- Audio processing through an `AudioWorklet`, with echo cancellation, noise suppression, and automatic gain control requested from the browser audio stack.
-- Downsampling to mono signed 16-bit PCM before IPC transfer.
-- Yandex SpeechKit gRPC v3 bidirectional streaming with `LINEAR16_PCM`, configurable sample rate, real-time processing, partial text, final segments, and normalized refinements.
-- Explicit language whitelist support, including `auto` for mixed Russian/English speech.
-- Exponential reconnect backoff and a proactive stream rollover before the service stream-duration boundary.
+- Захват микрофона на стороне renderer через `navigator.mediaDevices.getUserMedia` и Web Audio.
+- Обработка аудио через `AudioWorklet`; у browser audio stack запрашиваются echo cancellation, noise suppression и automatic gain control.
+- Downsampling в mono signed 16-bit PCM перед передачей по IPC.
+- Двунаправленный streaming Yandex SpeechKit gRPC v3 с `LINEAR16_PCM`, настраиваемым sample rate, real-time processing, partial text, final segments и normalized refinements.
+- Явная поддержка whitelist языков, включая `auto` для смешанной русско-английской речи.
+- Exponential reconnect backoff и проактивный rollover стрима до достижения лимита длительности stream у сервиса.
 
-### Local QuestionDetector and Auto Answer
+### Локальный QuestionDetector и Auto Answer
 
-The detector executes locally in the renderer and does not use an LLM to decide whether speech is a question.
+Detector выполняется локально в renderer и не использует LLM для решения, является ли речь вопросом.
 
-It includes:
+Он включает:
 
-- Russian and English trigger families;
-- direct-question, imperative, technical-topic, visual-topic, interview-frame, and messy-interview patterns;
-- context-aware short follow-ups such as “why?”, “what about security?”, or Russian equivalents;
-- common STT artifact normalization for terms such as REST API, GraphQL, FastAPI, GIL, Pydantic, NumPy, PyTorch, and `asyncio`;
-- answer-like phrase rejection and household-assistant/noise suppression;
-- latest-question candidate extraction from noisy mixed transcript chunks;
-- similarity fingerprints for cooldown and near-duplicate suppression;
-- partial-to-final replacement when the finalized question materially changes while an answer is still streaming.
+- семейства русских и английских triggers;
+- direct-question, imperative, technical-topic, visual-topic, interview-frame и messy-interview patterns;
+- короткие контекстные follow-up вопросы вроде “why?”, “what about security?” и русских эквивалентов;
+- нормализацию распространённых STT-артефактов для терминов REST API, GraphQL, FastAPI, GIL, Pydantic, NumPy, PyTorch и `asyncio`;
+- отбрасывание фраз, похожих на ответы, а также подавление household-assistant/noise сигналов;
+- извлечение наиболее свежего question candidate из шумных смешанных фрагментов транскрипта;
+- similarity fingerprints для cooldown и подавления near-duplicates;
+- замену partial на final, если финализированный вопрос существенно изменился, пока ответ ещё streaming.
 
-### Parallel text-model answers
+### Параллельные ответы текстовых моделей
 
-EchoDeck exposes up to six configurable answer slots. Normal mode calls only enabled slots; Benchmark mode can run all configured slots for comparison.
+EchoDeck поддерживает до шести настраиваемых answer slots. В обычном режиме вызываются только включённые slots; Benchmark mode может запустить все настроенные slots для сравнения.
 
-Default normal slots are:
+Slots по умолчанию:
 
-| Slot | Provider | Default model | Default state |
+| Slot | Provider | Модель по умолчанию | Состояние по умолчанию |
 |---|---|---|---|
-| 1 | Yandex | YandexGPT 5.1 Pro | Enabled |
-| 2 | Yandex | YandexGPT Lite | Enabled |
-| 3 | Polza | Qwen3 Max | Enabled |
-| 4 | Polza | GPT-5.4 Mini | Benchmark / disabled by default |
-| 5 | Polza | GPT-4o Mini | Benchmark / disabled by default |
-| 6 | Polza | Step 3.7 Flash | Benchmark / disabled by default |
+| 1 | Yandex | YandexGPT 5.1 Pro | Включён |
+| 2 | Yandex | YandexGPT Lite | Включён |
+| 3 | Polza | Qwen3 Max | Включён |
+| 4 | Polza | GPT-5.4 Mini | Benchmark / по умолчанию выключен |
+| 5 | Polza | GPT-4o Mini | Benchmark / по умолчанию выключен |
+| 6 | Polza | Step 3.7 Flash | Benchmark / по умолчанию выключен |
 
-Each provider request has independent status and failure handling. A provider that fails or does not produce its first token before the configured timeout does not block the remaining columns. Yandex uses the AI Studio Responses streaming API; Polza uses Chat Completions SSE. Model identifiers, enabled slots, reasoning mode, output tokens, temperature, and language behavior are configurable through `.env`.
+У каждого provider request собственные status и failure handling. Ошибка одного провайдера или отсутствие first token до настроенного timeout не блокируют остальные колонки. Yandex использует streaming API AI Studio Responses, Polza — Chat Completions SSE. Model identifiers, enabled slots, reasoning mode, output tokens, temperature и языковое поведение настраиваются через `.env`.
 
 ### Visual Answer
 
-- Triggered explicitly from the toolbar or a global shortcut.
-- Selects the display nearest the current cursor, falling back to the primary display.
-- Uses Electron `desktopCapturer`, resizes the image, and converts it to JPEG.
-- Keeps the full screenshot in Electron main-process memory rather than writing it to disk.
-- Sends screenshot + detected question + recent transcript + optional manual question as an OpenAI-compatible multimodal request.
-- Streams the visual answer into a dedicated workspace column.
-- Supports typed follow-ups and voice-derived follow-ups against the same screenshot.
-- Resends the screenshot for each follow-up and bounds the text history by turns and characters.
-- Cancels/replaces stale visual requests rather than allowing multiple competing capture flows.
+- Явно запускается с toolbar или global shortcut.
+- Выбирает дисплей, ближайший к текущему курсору, с fallback на primary display.
+- Использует Electron `desktopCapturer`, изменяет размер изображения и переводит его в JPEG.
+- Держит полный скриншот в памяти Electron main process, не записывая его на диск.
+- Отправляет screenshot + detected question + recent transcript + optional manual question как OpenAI-compatible multimodal request.
+- Потоково выводит visual answer в отдельную колонку workspace.
+- Поддерживает текстовые follow-up и follow-up, полученные из голоса, для того же скриншота.
+- Повторно отправляет скриншот для каждого follow-up и ограничивает text history по turns и символам.
+- Отменяет или заменяет устаревшие visual requests вместо одновременного выполнения конкурирующих capture flows.
 
-### Text topic context
+### Контекст текстовой темы
 
-Normal Auto Answer, manual text requests, and the recent-transcript fallback share a dedicated text session. Questions are deduplicated within a short window. After parallel models finish, EchoDeck stores one preferred successful answer for future context, prioritizing the normal Yandex Pro, Yandex Lite, then Polza Qwen slot.
+Обычный Auto Answer, ручные текстовые запросы и fallback по недавнему транскрипту используют общую отдельную text session. Вопросы дедуплицируются в пределах короткого окна. После завершения параллельных моделей EchoDeck сохраняет один предпочтительный успешный ответ для будущего контекста, отдавая приоритет обычным слотам Yandex Pro, Yandex Lite, затем Polza Qwen.
 
-The context is bounded by configurable turn and character limits and remains separate from the Visual Answer screenshot session. **New topic** clears only this text context; it does not stop transcription, erase the transcript, or remove the current visual session.
+Контекст ограничен настраиваемым числом turns и символов и остаётся отделённым от screenshot session Visual Answer. **New topic** очищает только этот text context: транскрипция не останавливается, transcript не удаляется, текущая visual session не сбрасывается.
 
-### Desktop workflow and privacy boundaries
+### Desktop workflow и границы приватности
 
-- Dedicated Settings view backed by the same `.env` configuration contract.
-- Context-isolated preload API; API keys remain in the main process and are omitted from the normal renderer configuration payload.
-- Compact Mode with its own global shortcut and compact window dimensions.
-- Resizable answer workspace with persisted proportional widths and reset behavior.
-- App-level `H` fallback that ignores editable fields and repeated key events.
-- Global shortcuts for Ask Screen, visual voice follow-up, text-topic reset, Compact Mode, and content protection.
-- Optional **Stealth/content-protection mode** implemented through Electron `BrowserWindow.setContentProtection()`.
+- Отдельный экран Settings, использующий тот же контракт `.env`.
+- Context-isolated preload API; API keys остаются в main process и исключаются из обычного renderer configuration payload.
+- Compact Mode со своим global shortcut и компактными размерами окна.
+- Изменяемая по ширине answer workspace с сохранением пропорций колонок и возможностью reset.
+- App-level fallback по клавише `H`, который игнорирует editable fields и repeated key events.
+- Global shortcuts для Ask Screen, visual voice follow-up, сброса text topic, Compact Mode и content protection.
+- Опциональный **Stealth/content-protection mode**, реализованный через Electron `BrowserWindow.setContentProtection()`.
 
-## Tech stack
+## Технологический стек
 
-| Layer | Technologies |
+| Слой | Технологии |
 |---|---|
 | Desktop runtime | Electron 40, electron-vite, electron-builder |
 | Frontend | React 19, TypeScript, Vite, Lucide React |
@@ -209,58 +213,58 @@ The context is bounded by configurable turn and character limits and remains sep
 | Text AI | Yandex AI Studio Responses API, Polza.ai Chat Completions, SSE streaming |
 | Vision AI | Polza.ai OpenAI-compatible multimodal Chat Completions |
 | IPC / desktop APIs | Electron preload/contextBridge, IPC, desktopCapturer, globalShortcut, clipboard, native permissions |
-| Configuration | dotenv, `.env`, typed safe configuration exposed to renderer |
-| Testing | Vitest, TypeScript type checking, dedicated detector evaluation datasets and QA reports |
-| Packaging | electron-builder, macOS DMG + ZIP targets, packaged SpeechKit proto resource |
+| Configuration | dotenv, `.env`, типизированная безопасная конфигурация для renderer |
+| Testing | Vitest, TypeScript type checking, отдельные detector evaluation datasets и QA reports |
+| Packaging | electron-builder, macOS DMG + ZIP targets, упакованный SpeechKit proto resource |
 
-## Repository structure
+## Структура репозитория
 
 ```text
 EchoDeck/
-├── src/                    # React renderer and local detection/workflow logic
-│   ├── components/         # Live workspace, answer, transcript, visual and settings UI
-│   ├── App.tsx             # Renderer orchestration
-│   ├── questionDetector.ts # Local bilingual question/prompt detector
+├── src/                    # React renderer и локальная detection/workflow логика
+│   ├── components/         # Live workspace, answer, transcript, visual и settings UI
+│   ├── App.tsx             # Оркестрация renderer
+│   ├── questionDetector.ts # Локальный bilingual question/prompt detector
 │   ├── autoAnswer.ts       # Dedupe/cooldown/restart gate
-│   ├── audio.ts            # Microphone + PCM16 resampling
+│   ├── audio.ts            # Микрофон + PCM16 resampling
 │   └── ...
-├── electron/               # Main-process services and IPC
-│   ├── main.ts             # Window/app lifecycle and IPC registration
+├── electron/               # Сервисы main process и IPC
+│   ├── main.ts             # Window/app lifecycle и регистрация IPC
 │   ├── speechkit.ts        # SpeechKit gRPC streaming
-│   ├── answers.ts          # Parallel text-model coordinator
-│   ├── visualAnswer.ts     # Multimodal request/session coordinator
-│   ├── screenCapture.ts    # Cursor-display screen capture
-│   ├── settingsService.ts  # Environment-backed Settings persistence
-│   ├── textSession.ts      # Text topic context store
+│   ├── answers.ts          # Координатор параллельных text-model запросов
+│   ├── visualAnswer.ts     # Координатор multimodal request/session
+│   ├── screenCapture.ts    # Screen capture дисплея под курсором
+│   ├── settingsService.ts  # Сохранение Settings через environment
+│   ├── textSession.ts      # Хранилище контекста text topic
 │   └── proto/              # SpeechKit protobuf contract
-├── detector-lab/           # Detector evaluation, metrics and reports
-├── public/                 # AudioWorklet runtime asset
-├── design/                 # UI reference and implementation screenshots
-├── TECHNICAL.md            # Full technical reference / previous detailed README
+├── detector-lab/           # Detector evaluation, metrics и reports
+├── public/                 # Runtime asset AudioWorklet
+├── design/                 # UI reference и implementation screenshots
+├── TECHNICAL.md            # Полная technical reference / предыдущий подробный README
 ├── QA_REPORT.md            # Functional QA
 ├── REAL_WORKFLOW_QA.md     # Real-workflow validation
 ├── COMPACT_MODE_QA.md      # Compact Mode validation
 └── package.json
 ```
 
-## Quick start
+## Быстрый старт
 
-### Requirements
+### Требования
 
-- macOS 12 or newer
-- Node.js 20 or newer
-- Yandex Cloud folder with active billing
-- Yandex API key/service account with SpeechKit and AI Studio access
-- Polza.ai API key for the default Polza text/vision slots
+- macOS 12 или новее
+- Node.js 20 или новее
+- Yandex Cloud folder с активным billing
+- Yandex API key/service account с доступом к SpeechKit и AI Studio
+- Polza.ai API key для стандартных text/vision slots Polza
 
-### Install
+### Установка
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-Configure the required credentials in `.env`:
+Укажите необходимые credentials в `.env`:
 
 ```dotenv
 YANDEX_API_KEY=...
@@ -270,46 +274,46 @@ YANDEX_GPT_LITE_MODEL_URI=...
 POLZA_API_KEY=...
 ```
 
-Do not invent Yandex model URIs; use the exact URI from the corresponding AI Studio model/folder configuration.
+Не придумывайте URI моделей Yandex: используйте точный URI из соответствующей конфигурации модели/folder в AI Studio.
 
-### Run
+### Запуск
 
 ```bash
 npm run dev
 ```
 
-On first use, macOS may request **Microphone** permission. **Ask Screen** additionally requires **Screen Recording** permission.
+При первом использовании macOS может запросить разрешение **Microphone**. Для **Ask Screen** дополнительно требуется разрешение **Screen Recording**.
 
-## Main scripts
+## Основные scripts
 
-| Command | Purpose |
+| Команда | Назначение |
 |---|---|
-| `npm run dev` | Start the Electron + Vite development application. |
-| `npm run typecheck` | Run TypeScript validation without emitting files. |
-| `npm test` | Run the Vitest suite. |
-| `npm run build` | Type-check and build the Electron application. |
-| `npm run build:mac` | Build and package macOS DMG/ZIP artifacts. |
-| `npm run preview` | Run the Vite preview server. |
-| `npm run detector:eval -- <dataset>` | Evaluate the local QuestionDetector against a JSONL dataset. |
-| `npm run detector:report` | Render detector evaluation reports. |
-| `npm run detector:hourly` | Run the scheduled detector-lab workflow. |
-| `npm run detector:telegram:chat-id` | Discover the configured detector-lab Telegram chat ID. |
+| `npm run dev` | Запустить Electron + Vite development application. |
+| `npm run typecheck` | Выполнить TypeScript validation без генерации файлов. |
+| `npm test` | Запустить Vitest suite. |
+| `npm run build` | Выполнить type-check и собрать Electron application. |
+| `npm run build:mac` | Собрать и упаковать macOS DMG/ZIP artifacts. |
+| `npm run preview` | Запустить Vite preview server. |
+| `npm run detector:eval -- <dataset>` | Оценить локальный QuestionDetector на JSONL dataset. |
+| `npm run detector:report` | Сформировать detector evaluation reports. |
+| `npm run detector:hourly` | Запустить scheduled detector-lab workflow. |
+| `npm run detector:telegram:chat-id` | Определить настроенный Telegram chat ID для detector lab. |
 
-## Build and macOS permissions
+## Сборка и permissions macOS
 
 ```bash
 npm run build:mac
 ```
 
-Artifacts are written to `release/`. The current package configuration creates macOS DMG and ZIP targets and includes the SpeechKit protobuf contract as an extra packaged resource.
+Artifacts записываются в `release/`. Текущая package-конфигурация создаёт macOS DMG и ZIP targets и включает protobuf contract SpeechKit как дополнительный упакованный resource.
 
-The project currently produces unsigned artifacts. Distribution outside local development should add the appropriate Apple Developer signing, hardened runtime, and notarization workflow.
+Сейчас проект создаёт unsigned artifacts. Для распространения вне локальной разработки следует добавить Apple Developer signing, hardened runtime и notarization workflow.
 
-## Testing and QA
+## Тестирование и QA
 
-The repository includes unit tests around the main renderer and main-process logic, including question detection, transcript handling, model configuration, answer requests, text context, screen capture, visual requests/sessions, shortcuts, layouts, settings, and UI components.
+Репозиторий содержит unit tests для основной логики renderer и main process, включая question detection, transcript handling, model configuration, answer requests, text context, screen capture, visual requests/sessions, shortcuts, layouts, settings и UI components.
 
-Useful baseline checks are:
+Базовые проверки:
 
 ```bash
 npm run typecheck
@@ -317,45 +321,45 @@ npm test
 npm run build
 ```
 
-For the longer manual/real-workflow verification procedures, use:
+Для более длинных manual/real-workflow процедур используйте:
 
-- **[QA_REPORT.md](QA_REPORT.md)** — functional QA and implementation checks;
-- **[REAL_WORKFLOW_QA.md](REAL_WORKFLOW_QA.md)** — real workflow validation;
-- **[COMPACT_MODE_QA.md](COMPACT_MODE_QA.md)** — Compact Mode checks;
-- **[detector-lab/README.md](detector-lab/README.md)** — QuestionDetector dataset evaluation workflow.
+- **[QA_REPORT.md](QA_REPORT.md)** — functional QA и implementation checks;
+- **[REAL_WORKFLOW_QA.md](REAL_WORKFLOW_QA.md)** — проверка реального workflow;
+- **[COMPACT_MODE_QA.md](COMPACT_MODE_QA.md)** — проверки Compact Mode;
+- **[detector-lab/README.md](detector-lab/README.md)** — workflow оценки QuestionDetector на dataset.
 
-## Technical documentation
+## Техническая документация
 
-The original detailed README was intentionally **not deleted or shortened away**. It has been moved to **[TECHNICAL.md](TECHNICAL.md)** and remains the source for low-level operational details, including:
+Исходный подробный README намеренно **не был удалён или сокращён**. Он перенесён в **[TECHNICAL.md](TECHNICAL.md)** и остаётся источником низкоуровневых эксплуатационных деталей, включая:
 
-- the full `.env` contract and defaults;
-- Yandex/Polza provider configuration;
-- model-slot and reasoning behavior;
-- SpeechKit language and permission setup;
-- Visual Answer payload/capture internals;
-- typed and voice visual follow-up behavior;
+- полный контракт `.env` и значения по умолчанию;
+- конфигурацию провайдеров Yandex/Polza;
+- поведение model slots и reasoning;
+- настройку языка SpeechKit и permissions;
+- internals payload/capture для Visual Answer;
+- поведение текстовых и голосовых visual follow-up;
 - content-protection behavior;
-- text-topic context rules;
-- Auto Answer detection/debounce/cooldown logic;
-- exact manual test sequence;
-- architecture notes;
-- troubleshooting and permission diagnostics.
+- правила text-topic context;
+- логику detection/debounce/cooldown в Auto Answer;
+- точную последовательность ручного тестирования;
+- архитектурные заметки;
+- troubleshooting и permission diagnostics.
 
-## Status
+## Статус
 
-EchoDeck is a working macOS desktop project with implemented live STT, local question detection, multi-provider answer streaming, multimodal screen Q&A, text and visual context, configurable desktop workflows, tests, and QA tooling. The current build is oriented toward development and personal/authorized practice rather than signed public App Store-style distribution.
+EchoDeck — рабочий desktop-проект для macOS с реализованными live STT, локальным определением вопросов, multi-provider streaming ответов, мультимодальным screen Q&A, text и visual context, настраиваемыми desktop workflows, тестами и QA tooling. Текущая сборка ориентирована на разработку и личную/разрешённую практику, а не на подписанное публичное распространение в стиле App Store.
 
-## Why it matters for review
+## Почему проект важен для технического ревью
 
-For engineering reviewers, EchoDeck demonstrates practical work across:
+Для engineering reviewers EchoDeck демонстрирует практическую работу в следующих областях:
 
-- TypeScript/React desktop UI development;
-- Electron main/renderer/preload architecture and IPC boundaries;
-- live audio processing and gRPC streaming;
-- rule-based bilingual text classification and evaluation;
-- concurrent streaming API orchestration and failure isolation;
-- multimodal request construction and screen-capture workflows;
-- stateful context/session design;
-- testing, QA, packaging, configuration, and production-minded failure handling.
+- разработка desktop UI на TypeScript/React;
+- архитектура Electron main/renderer/preload и IPC boundaries;
+- обработка live audio и gRPC streaming;
+- rule-based bilingual text classification и evaluation;
+- конкурентная оркестрация streaming API и isolation ошибок;
+- построение multimodal requests и screen-capture workflows;
+- проектирование stateful context/session;
+- testing, QA, packaging, configuration и production-minded failure handling.
 
-Use AI assistance only in situations where it is permitted by the relevant interview, assessment, workplace, or platform rules.
+Используйте AI-ассистента только в ситуациях, где это разрешено правилами соответствующего интервью, экзамена, рабочего процесса или платформы.
