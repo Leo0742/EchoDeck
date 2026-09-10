@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "A visible macOS productivity app for live transcription and fast parallel answers.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "out/main/main.js",
   "scripts": {
@@ -29,7 +30,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.3",
-    "@types/react-dom": "^19.0.2",
+    "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^4.3.4",
     "electron": "40.4.1",
     "electron-builder": "^25.1.8",
